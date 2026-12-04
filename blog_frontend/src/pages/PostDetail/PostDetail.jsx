@@ -1,13 +1,35 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import toast from "react-hot-toast";
 import CommentItem from "../../components/post/CommentItem";
 import PopularSidebar from "../../components/post/Popularsidebar";
 import TableOfContents, { injectHeadingIds } from "../../components/post/TableOfContents";
 import ReportModal from "../../components/post/ReportModal";
 import api from "../../api/axios";
+import {
+  LuHeart,
+  LuBookmark,
+  LuEye,
+  LuClock,
+  LuFlag,
+  LuNewspaper,
+  LuFileText,
+  LuArrowLeft,
+  LuCalendar,
+  LuStar,
+  LuLink,
+  LuCheck,
+  LuList,
+  LuX,
+  LuMessageSquare,
+  LuHash,
+} from "react-icons/lu";
 
+const serifStyle = { fontFamily: "var(--font-serif, serif)" };
 
+const shareBtnClass =
+  "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:-translate-y-0.5 hover:shadow-lg";
 
 function PostDetail() {
   const { slug } = useParams();
@@ -19,15 +41,14 @@ function PostDetail() {
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]);
   const [comment, setComment] = useState("");
+  const [actionLoading, setActionLoading] = useState({ like: false, bookmark: false });
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [currentUserId, setCurrentUserId] = useState(null);
-  const [processedContent, setProcessedContent] = useState("");
-  const [headings, setHeadings] = useState([]);
   const [tocOpen, setTocOpen] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
 
-  const loadPost = () => {
+  const loadPost = useCallback(() => {
     api
       .get(`posts/${slug}/`)
       .then((response) => {
@@ -39,9 +60,9 @@ function PostDetail() {
       .finally(() => {
         setLoading(false);
       });
-  };
+  }, [slug]);
 
-  const loadComments = () => {
+  const loadComments = useCallback(() => {
     api
       .get(`posts/${slug}/comments/`)
       .then((response) => {
@@ -55,7 +76,7 @@ function PostDetail() {
         console.error(error);
         setComments([]);
       });
-  };
+  }, [slug]);
 
   useEffect(() => {
     if (token) {
@@ -69,20 +90,15 @@ function PostDetail() {
   }, [token]);
 
 
-  useEffect(() => {
-    if (post?.content) {
-      const { html, headings } = injectHeadingIds(post.content);
-
-      setProcessedContent(html);
-      setHeadings(headings);
-    }
-  }, [post]);
-
+  const { html: processedContent, headings } = useMemo(
+    () => (post?.content ? injectHeadingIds(post.content) : { html: "", headings: [] }),
+    [post]
+  );
 
   useEffect(() => {
     loadPost();
     loadComments();
-  }, [slug]);
+  }, [loadPost, loadComments]);
 
   // Close drawer with Escape key
   useEffect(() => {
@@ -114,6 +130,52 @@ function PostDetail() {
     };
   }, [tocOpen]);
 
+  const handlePostAction = async (action) => {
+    if (!token) {
+      navigate("/login", { state: { from: location.pathname } });
+      return;
+    }
+
+    if (actionLoading[action]) return;
+
+    const isLike = action === "like";
+    const stateKey = isLike ? "is_liked" : "is_bookmarked";
+    const countKey = isLike ? "likes_count" : "bookmarks_count";
+    const wasActive = Boolean(post[stateKey]);
+    setActionLoading((previous) => ({ ...previous, [action]: true }));
+
+    try {
+      await api.post(`posts/${slug}/${action}/`);
+
+      setPost((previous) => {
+        const wasActive = Boolean(previous[stateKey]);
+        const currentCount = Number(previous[countKey]) || 0;
+
+        return {
+          ...previous,
+          [stateKey]: !wasActive,
+          [countKey]: Math.max(0, currentCount + (wasActive ? -1 : 1)),
+        };
+      });
+
+      toast.success(
+        isLike
+          ? wasActive ? "Like removed." : "Post liked."
+          : wasActive ? "Bookmark removed." : "Post bookmarked."
+      );
+    } catch (error) {
+      if (error.response?.status === 401) {
+        navigate("/login", { state: { from: location.pathname } });
+        return;
+      }
+
+      console.error(error.response?.data || error);
+      toast.error(`Couldn't update ${isLike ? "like" : "bookmark"}. Please try again.`);
+    } finally {
+      setActionLoading((previous) => ({ ...previous, [action]: false }));
+    }
+  };
+
   const handleComment = async (e) => {
     e.preventDefault();
 
@@ -142,19 +204,19 @@ function PostDetail() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-10 animate-pulse">
-        <div className="h-96 bg-slate-200 rounded-3xl mb-8 dark:bg-slate-800"></div>
+      <div className="mx-auto max-w-6xl animate-pulse px-4 py-10">
+        <div className="mb-8 h-96 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
 
-        <div className="h-10 bg-slate-200 rounded w-2/3 mb-6 dark:bg-slate-800"></div>
+        <div className="mb-6 h-10 w-2/3 rounded bg-slate-200 dark:bg-slate-800"></div>
 
-        <div className="h-5 bg-slate-200 rounded w-1/3 mb-10 dark:bg-slate-800"></div>
+        <div className="mb-10 h-5 w-1/3 rounded bg-slate-200 dark:bg-slate-800"></div>
 
         <div className="space-y-4">
-          <div className="h-5 bg-slate-200 rounded dark:bg-slate-800"></div>
+          <div className="h-5 rounded bg-slate-200 dark:bg-slate-800"></div>
 
-          <div className="h-5 bg-slate-200 rounded dark:bg-slate-800"></div>
+          <div className="h-5 rounded bg-slate-200 dark:bg-slate-800"></div>
 
-          <div className="h-5 bg-slate-200 rounded w-5/6 dark:bg-slate-800"></div>
+          <div className="h-5 w-5/6 rounded bg-slate-200 dark:bg-slate-800"></div>
         </div>
       </div>
     );
@@ -192,7 +254,7 @@ function PostDetail() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
       <Helmet>
         <title>{post.title} | BlogSphere</title>
 
@@ -232,48 +294,51 @@ function PostDetail() {
         )}
       </Helmet>
 
+      {/* Back link */}
+      <Link
+        to="/"
+        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-rose-800 dark:text-slate-400 dark:hover:text-rose-400"
+      >
+        <LuArrowLeft className="h-4 w-4" />
+        Back to articles
+      </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Main Column */}
 
         <div className="min-w-0">
           {/* Hero Image */}
 
           {post.featured_image && (
-            <img
-              src={post.featured_image}
-              alt={post.title}
-              className="w-full h-112.5 object-cover rounded-3xl shadow-xl mb-8"
-            />
+            <div className="relative mb-10 overflow-hidden rounded-3xl shadow-xl shadow-slate-900/10">
+              <img
+                src={post.featured_image}
+                alt={post.title}
+                className="h-72 w-full object-cover sm:h-112.5"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-900/30 via-transparent to-transparent" />
+            </div>
           )}
 
           {/* Category + Date */}
 
-          <div
-            className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-slate-500 mb-5 dark:text-slate-400"
-            style={{ fontFamily: "var(--font-mono, monospace)" }}
-          >
-            <span className="text-rose-800 font-semibold dark:text-rose-400">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span
+              className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-rose-800 ring-1 ring-rose-100 dark:bg-rose-950/40 dark:text-rose-400 dark:ring-rose-900/50"
+              style={{ fontFamily: "var(--font-mono, monospace)" }}
+            >
               {post.category?.name || "General"}
             </span>
 
             {post.is_featured && (
-              <>
-                <span className="text-slate-300 dark:text-slate-600">
-                  ·
-                </span>
-
-                <span className="text-amber-600 font-semibold dark:text-amber-400">
-                  ★ Featured
-                </span>
-              </>
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-400 dark:ring-amber-900/50">
+                <LuStar className="h-3.5 w-3.5 fill-current" />
+                Featured
+              </span>
             )}
 
-            <span className="text-slate-300 dark:text-slate-600">
-              ·
-            </span>
-
-            <span>
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <LuCalendar className="h-3.5 w-3.5" />
               {post.created_at
                 ? new Date(post.created_at).toLocaleDateString()
                 : ""}
@@ -283,15 +348,15 @@ function PostDetail() {
           {/* Title */}
 
           <h1
-            className="text-4xl sm:text-5xl font-semibold text-slate-900 leading-tight mb-6 dark:text-white"
-            style={{ fontFamily: "var(--font-serif, serif)" }}
+            className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+            style={serifStyle}
           >
             {post.title}
           </h1>
 
-          {/* Author */}
+          {/* Author + Stats */}
 
-          <div className="flex flex-wrap justify-between gap-6 border-y border-slate-200 py-5 mb-8 dark:border-slate-800">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-6 border-y border-slate-200 py-5 dark:border-slate-800">
 
             {/* Author Info */}
             <div className="flex items-center gap-3">
@@ -301,10 +366,10 @@ function PostDetail() {
                 <img
                   src={post.author.avatar}
                   alt={`${post.author.username} avatar`}
-                  className="w-11 h-11 rounded-full object-cover shrink-0"
+                  className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-rose-100 dark:ring-rose-900/50"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-full bg-rose-50 text-rose-800 flex items-center justify-center text-sm font-bold shrink-0 dark:bg-rose-950/40 dark:text-rose-400">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-rose-700 to-rose-900 text-base font-bold text-white ring-2 ring-rose-100 dark:ring-rose-900/50">
                   {post.author?.username?.charAt(0).toUpperCase() || "?"}
                 </div>
               )}
@@ -313,12 +378,12 @@ function PostDetail() {
               <div>
                 <Link
                   to={`/author/${post.author.username}`}
-                  className="font-semibold text-lg text-slate-900 hover:text-rose-800 transition dark:text-white dark:hover:text-rose-400"
+                  className="text-base font-semibold text-slate-900 transition hover:text-rose-800 dark:text-white dark:hover:text-rose-400"
                 >
                   {post.author.username}
                 </Link>
 
-                <p className="text-slate-500 text-sm dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Author
                 </p>
               </div>
@@ -326,28 +391,60 @@ function PostDetail() {
             </div>
 
             {/* Post Stats + Report */}
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-2">
 
-              <div
-                className="flex flex-wrap gap-6 text-slate-600 text-sm dark:text-slate-400"
-                style={{ fontFamily: "var(--font-mono, monospace)" }}
+              <button
+                type="button"
+                onClick={() => handlePostAction("like")}
+                disabled={actionLoading.like}
+                aria-pressed={Boolean(post.is_liked)}
+                aria-label={post.is_liked ? "Unlike this article" : "Like this article"}
+                title={post.is_liked ? "Unlike this article" : "Like this article"}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60 ${
+                  post.is_liked
+                    ? "bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                    : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                }`}
               >
-                <span>❤️ {post.likes_count}</span>
+                <LuHeart className={`h-3.5 w-3.5 ${post.is_liked ? "fill-current" : ""}`} />
+                {post.likes_count ?? 0}
+              </button>
 
-                <span>🔖 {post.bookmarks_count}</span>
+              <button
+                type="button"
+                onClick={() => handlePostAction("bookmark")}
+                disabled={actionLoading.bookmark}
+                aria-pressed={Boolean(post.is_bookmarked)}
+                aria-label={post.is_bookmarked ? "Remove article bookmark" : "Bookmark this article"}
+                title={post.is_bookmarked ? "Remove bookmark" : "Bookmark this article"}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60 ${
+                  post.is_bookmarked
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                    : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-amber-950/40 dark:hover:text-amber-300"
+                }`}
+              >
+                <LuBookmark className={`h-3.5 w-3.5 ${post.is_bookmarked ? "fill-current" : ""}`} />
+                {post.bookmarks_count ?? 0}
+              </button>
 
-                <span>👁 {post.views}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <LuEye className="h-3.5 w-3.5" />
+                {post.views}
+              </span>
 
-                <span>⏱ {post.reading_time} min read</span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <LuClock className="h-3.5 w-3.5" />
+                {post.reading_time} min read
+              </span>
 
               {/* Report বাটন */}
               <button
+                type="button"
                 onClick={() => setShowReportModal(true)}
-                className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-rose-700 dark:text-slate-500 dark:hover:text-rose-400 transition"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-rose-50 hover:text-rose-700 dark:text-slate-500 dark:hover:bg-rose-950/30 dark:hover:text-rose-400"
                 title="Report this post"
               >
-                🚩 Report
+                <LuFlag className="h-3.5 w-3.5" /> Report
               </button>
 
             </div>
@@ -357,13 +454,14 @@ function PostDetail() {
           {/* Tags */}
 
           {post.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="mb-8 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="bg-slate-100 px-3 py-1 rounded-md text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-600 transition hover:border-rose-200 hover:text-rose-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-rose-900 dark:hover:text-rose-400"
                 >
-                  #{tag.name}
+                  <LuHash className="h-3.5 w-3.5" />
+                  {tag.name}
                 </span>
               ))}
             </div>
@@ -371,9 +469,9 @@ function PostDetail() {
 
           {/* Share Buttons */}
 
-          <div className="flex flex-wrap items-center gap-3 mb-8 py-5 border-y border-slate-200 dark:border-slate-800">
-            <span className="text-slate-700 font-semibold mr-2 dark:text-slate-200">
-              Share:
+          <div className="mb-10 flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-5 py-4 dark:bg-slate-900">
+            <span className="mr-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Share this article
             </span>
 
             {/* Facebook */}
@@ -382,11 +480,12 @@ function PostDetail() {
               href={shareLinks.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 text-white transition"
+              className={`${shareBtnClass} bg-blue-600 hover:bg-blue-700`}
               title="Share on Facebook"
+              aria-label="Share on Facebook"
             >
               <svg
-                className="w-5 h-5"
+                className="h-5 w-5"
                 fill="currentColor"
                 viewBox="0 0 24 24"
               >
@@ -400,11 +499,12 @@ function PostDetail() {
               href={shareLinks.twitter}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-black hover:bg-gray-800 text-white transition"
+              className={`${shareBtnClass} bg-black hover:bg-slate-800`}
               title="Share on X"
+              aria-label="Share on X"
             >
               <svg
-                className="w-4 h-4"
+                className="h-4 w-4"
                 fill="currentColor"
                 viewBox="0 0 24 24"
               >
@@ -418,11 +518,12 @@ function PostDetail() {
               href={shareLinks.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-green-500 hover:bg-green-600 text-white transition"
+              className={`${shareBtnClass} bg-green-500 hover:bg-green-600`}
               title="Share on WhatsApp"
+              aria-label="Share on WhatsApp"
             >
               <svg
-                className="w-5 h-5"
+                className="h-5 w-5"
                 fill="currentColor"
                 viewBox="0 0 24 24"
               >
@@ -435,43 +536,20 @@ function PostDetail() {
             {/* Copy Link */}
 
             <button
+              type="button"
               onClick={handleCopyLink}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className={`${shareBtnClass} ${copied
+                ? "bg-emerald-500 hover:bg-emerald-600"
+                : "bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
+                }`}
               title="Copy Link"
+              aria-label="Copy link"
             >
-              {copied ? (
-                <svg
-                  className="w-5 h-5 text-green-600 dark:text-green-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4.5 12.75l6 6 9-13.5"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"
-                  />
-                </svg>
-              )}
+              {copied ? <LuCheck className="h-5 w-5" /> : <LuLink className="h-5 w-5" />}
             </button>
 
             {copied && (
-              <span className="text-sm text-green-600 font-medium dark:text-green-400">
+              <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
                 Link copied!
               </span>
             )}
@@ -480,7 +558,7 @@ function PostDetail() {
           {/* Article */}
 
           <article
-            className="prose prose-lg dark:prose-invert max-w-none leading-8 text-slate-700 dark:text-slate-300 wrap-break-word [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto"
+            className="prose prose-lg max-w-none wrap-break-word leading-8 text-slate-700 dark:prose-invert dark:text-slate-300 prose-headings:font-serif prose-headings:text-slate-900 dark:prose-headings:text-white prose-a:text-rose-800 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-rose-400 prose-blockquote:border-rose-800 prose-blockquote:bg-rose-50/60 prose-blockquote:rounded-r-xl prose-blockquote:py-1 dark:prose-blockquote:bg-rose-950/20 prose-img:rounded-2xl prose-code:text-rose-800 dark:prose-code:text-rose-300 [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto [&_img]:h-auto [&_img]:max-w-full"
             dangerouslySetInnerHTML={{ __html: processedContent }}
           />
 
@@ -489,8 +567,8 @@ function PostDetail() {
           {post.related_posts?.length > 0 && (
             <section className="mt-16">
               <h2
-                className="text-3xl font-semibold text-slate-900 mb-8 dark:text-white"
-                style={{ fontFamily: "var(--font-serif, serif)" }}
+                className="mb-8 text-3xl font-semibold text-slate-900 dark:text-white"
+                style={serifStyle}
               >
                 Related Articles
               </h2>
@@ -500,23 +578,25 @@ function PostDetail() {
                   <Link
                     key={related.slug}
                     to={`/posts/${related.slug}`}
-                    className="group block bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+                    className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900"
                   >
                     {related.featured_image ? (
-                      <img
-                        src={related.featured_image}
-                        alt={related.title}
-                        className="w-full h-36 object-cover"
-                      />
+                      <div className="h-36 overflow-hidden">
+                        <img
+                          src={related.featured_image}
+                          alt={related.title}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </div>
                     ) : (
-                      <div className="w-full h-36 bg-slate-100 flex items-center justify-center text-2xl dark:bg-slate-800">
-                        📰
+                      <div className="flex h-36 items-center justify-center bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                        <LuNewspaper className="h-8 w-8" />
                       </div>
                     )}
 
-                    <div className="p-4">
+                    <div className="p-5">
                       <p
-                        className="text-xs uppercase tracking-widest text-rose-800 font-semibold mb-2 dark:text-rose-400"
+                        className="mb-2 text-xs font-semibold uppercase tracking-widest text-rose-800 dark:text-rose-400"
                         style={{
                           fontFamily: "var(--font-mono, monospace)",
                         }}
@@ -524,11 +604,15 @@ function PostDetail() {
                         {related.category}
                       </p>
 
-                      <h3 className="font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-rose-800 transition dark:text-white dark:group-hover:text-rose-400">
+                      <h3
+                        className="line-clamp-2 font-serif text-lg font-semibold leading-snug text-slate-900 transition group-hover:text-rose-800 dark:text-white dark:group-hover:text-rose-400"
+                        style={serifStyle}
+                      >
                         {related.title}
                       </h3>
 
-                      <p className="text-xs text-slate-400 mt-2 dark:text-slate-500">
+                      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+                        <LuClock className="h-3.5 w-3.5" />
                         {related.reading_time} min read
                       </p>
                     </div>
@@ -541,22 +625,30 @@ function PostDetail() {
           {/* Comments */}
 
           <section className="mt-16">
-            <div className="flex items-center justify-between mb-8">
+            <div className="mb-8 flex items-center justify-between gap-4">
               <h2
-                className="text-3xl font-semibold text-slate-900 dark:text-white"
-                style={{ fontFamily: "var(--font-serif, serif)" }}
+                className="flex items-center gap-3 text-3xl font-semibold text-slate-900 dark:text-white"
+                style={serifStyle}
               >
+                <LuMessageSquare className="h-7 w-7 text-rose-800 dark:text-rose-400" />
                 Comments
               </h2>
 
-              <span className="bg-rose-50 text-rose-800 px-4 py-2 rounded-full font-semibold text-sm dark:bg-rose-950/40 dark:text-rose-400">
-                {comments.length} Comments
+              <span className="rounded-full bg-rose-50 px-4 py-1.5 text-sm font-semibold text-rose-800 ring-1 ring-rose-100 dark:bg-rose-950/40 dark:text-rose-400 dark:ring-rose-900/50">
+                {comments.length} {comments.length === 1 ? "Comment" : "Comments"}
               </span>
             </div>
 
             {comments.length === 0 ? (
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-10 text-center dark:bg-slate-900 dark:border-slate-800">
-                <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white text-rose-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-950 dark:text-rose-400 dark:ring-slate-800">
+                  <LuMessageSquare className="h-6 w-6" />
+                </div>
+
+                <h3
+                  className="mb-2 text-xl font-semibold text-slate-900 dark:text-white"
+                  style={serifStyle}
+                >
                   No comments yet
                 </h3>
 
@@ -590,35 +682,46 @@ function PostDetail() {
           {/* Comment Form */}
 
           <section className="mt-14">
-            <div className="bg-white shadow-lg border border-slate-100 rounded-3xl p-8 dark:bg-slate-900 dark:border-slate-800">
-              <h3 className="text-2xl font-semibold mb-6 text-slate-900 dark:text-white">
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-900/5 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+              <h3
+                className="mb-6 text-2xl font-semibold text-slate-900 dark:text-white"
+                style={serifStyle}
+              >
                 Leave a Comment
               </h3>
 
               {token ? (
                 <form onSubmit={handleComment} className="space-y-5">
+                  <label htmlFor="comment-text" className="sr-only">
+                    Your comment
+                  </label>
+
                   <textarea
+                    id="comment-text"
                     rows="5"
                     placeholder="Write your thoughts..."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl px-5 py-4 resize-none focus:outline-none focus:ring-2 focus:ring-rose-800 bg-white text-slate-900 placeholder:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full resize-none rounded-xl border border-slate-300 bg-white px-5 py-4 text-slate-900 placeholder:text-slate-400 transition focus:border-rose-800 focus:outline-none focus:ring-4 focus:ring-rose-800/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-rose-500 dark:focus:ring-rose-500/20"
                   />
 
-                  <button
-                    type="submit"
-                    className="bg-rose-800 hover:bg-rose-900 text-white px-8 py-3 rounded-xl font-semibold transition dark:bg-rose-600 dark:hover:bg-rose-500"
-                  >
-                    Post Comment
-                  </button>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 rounded-xl bg-rose-800 px-7 py-3 font-semibold text-white shadow-lg shadow-rose-900/20 transition hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
+                    >
+                      Post Comment
+                    </button>
+                  </div>
                 </form>
               ) : (
-                <div className="text-center">
-                  <p className="text-slate-600 mb-5 dark:text-slate-400">
+                <div className="rounded-2xl bg-slate-50 p-8 text-center dark:bg-slate-950">
+                  <p className="mb-5 text-slate-600 dark:text-slate-400">
                     You must login to post a comment.
                   </p>
 
                   <button
+                    type="button"
                     onClick={() =>
                       navigate("/login", {
                         state: {
@@ -626,7 +729,7 @@ function PostDetail() {
                         },
                       })
                     }
-                    className="bg-rose-800 hover:bg-rose-900 text-white px-6 py-3 rounded-xl font-semibold transition dark:bg-rose-600 dark:hover:bg-rose-500"
+                    className="rounded-xl bg-rose-800 px-6 py-3 font-semibold text-white shadow-lg shadow-rose-900/20 transition hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
                   >
                     Login to Comment
                   </button>
@@ -638,7 +741,7 @@ function PostDetail() {
 
         {/* DESKTOP SIDEBAR */}
 
-        <aside className="hidden lg:block lg:sticky lg:top-24 h-fit min-w-0 space-y-6">
+        <aside className="hidden h-fit min-w-0 space-y-6 lg:sticky lg:top-24 lg:block">
           <div className="min-w-0 max-w-full overflow-hidden">
             <TableOfContents headings={headings} />
           </div>
@@ -658,28 +761,16 @@ function PostDetail() {
             onClick={() => setTocOpen(true)}
             aria-label="Open table of contents"
             aria-expanded={tocOpen}
-            className="lg:hidden fixed right-4 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-slate-900 text-white shadow-xl border border-slate-700 flex items-center justify-center hover:bg-slate-800 transition dark:bg-white dark:text-slate-900 dark:border-slate-200 dark:hover:bg-slate-100"
+            className="fixed right-4 top-1/2 z-40 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-white shadow-xl transition hover:bg-slate-800 lg:hidden dark:border-slate-200 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
+            <LuList className="h-6 w-6" />
           </button>
 
           {/* Overlay */}
 
           {tocOpen && (
             <div
-              className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]"
+              className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] lg:hidden"
               onClick={() => setTocOpen(false)}
               aria-hidden="true"
             />
@@ -688,22 +779,20 @@ function PostDetail() {
           {/* Mobile Drawer */}
 
           <aside
-            className={`lg:hidden fixed top-0 right-0 bottom-0 z-60 w-[min(85vw,360px)] bg-white dark:bg-slate-950 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform transition-transform duration-300 ease-in-out ${tocOpen ? "translate-x-0" : "translate-x-full"
+            className={`fixed bottom-0 right-0 top-0 z-60 w-[min(85vw,360px)] transform border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden dark:border-slate-800 dark:bg-slate-950 ${tocOpen ? "translate-x-0" : "translate-x-full"
               }`}
             aria-label="Table of contents"
           >
-            <div className="h-full flex flex-col">
+            <div className="flex h-full flex-col">
               {/* Drawer Header */}
 
-              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">📄</span>
+                  <LuFileText className="h-5 w-5 text-rose-800 dark:text-rose-400" />
 
                   <h2
                     className="text-lg font-semibold text-slate-900 dark:text-white"
-                    style={{
-                      fontFamily: "var(--font-serif, serif)",
-                    }}
+                    style={serifStyle}
                   >
                     On This Page
                   </h2>
@@ -713,21 +802,9 @@ function PostDetail() {
                   type="button"
                   onClick={() => setTocOpen(false)}
                   aria-label="Close table of contents"
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
+                  <LuX className="h-5 w-5" />
                 </button>
               </div>
 

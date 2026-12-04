@@ -1,7 +1,13 @@
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { LuSave, LuLock, LuCamera, LuUserRound, LuInfo } from "react-icons/lu";
 import api from "../../api/axios";
+
+const inputClass =
+  "block w-full min-w-0 box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 transition focus:border-rose-800 focus:outline-none focus:ring-4 focus:ring-rose-800/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-rose-500 dark:focus:ring-rose-500/20";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300";
 
 function Profile() {
   const [loading, setLoading] = useState(true);
@@ -154,8 +160,8 @@ function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="h-14 w-14 border-4 border-rose-800 border-t-transparent rounded-full animate-spin dark:border-rose-400"></div>
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+        <div className="h-14 w-14 animate-spin rounded-full border-4 border-rose-800 border-t-transparent dark:border-rose-400"></div>
       </div>
     );
   }
@@ -168,75 +174,83 @@ function Profile() {
       ? formData.username.charAt(0).toUpperCase()
       : "U";
 
+  const infoItems = [
+    { label: "Username", value: formData.username },
+    { label: "Email", value: formData.email },
+    { label: "First Name", value: formData.first_name },
+    { label: "Last Name", value: formData.last_name },
+  ];
+
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 overflow-hidden">
+    <div className="mx-auto w-full max-w-4xl overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
 
       {/* =========================
           PROFILE HEADER
       ========================== */}
-      <div className="w-full bg-linear-to-r from-rose-800 to-slate-800 rounded-3xl shadow-xl text-white p-5 sm:p-8 overflow-hidden">
+      <section className="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10 dark:ring-1 dark:ring-slate-800">
+        <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-rose-700/40 blur-3xl" />
 
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
+        <div className="relative flex flex-col items-center gap-6 sm:flex-row sm:items-center">
 
           {displayAvatar ? (
             <img
               src={displayAvatar}
               alt="Avatar"
-              className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-full object-cover shadow-lg border-4 border-white"
+              className="h-24 w-24 shrink-0 rounded-full border-4 border-white/90 object-cover shadow-lg sm:h-28 sm:w-28"
             />
           ) : (
-            <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-full bg-white text-rose-800 flex items-center justify-center text-4xl font-bold shadow-lg">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-white font-serif text-4xl font-semibold text-rose-800 shadow-lg sm:h-28 sm:w-28">
               {avatarLetter}
             </div>
           )}
 
           <div className="min-w-0 text-center sm:text-left">
-            <h1
-              className="text-3xl sm:text-4xl font-semibold wrap-break-words"
-              style={{ fontFamily: "var(--font-serif, serif)" }}
-            >
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300">
+              Account
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight wrap-break-words sm:text-4xl">
               My Profile
             </h1>
-
-            <p className="mt-2 text-rose-100 text-sm sm:text-base">
+            <p className="mt-2 text-sm text-slate-300 sm:text-base">
               Manage your account information.
             </p>
           </div>
 
         </div>
-      </div>
+      </section>
 
       {/* =========================
           PROFILE FORM
       ========================== */}
-      <div className="w-full mt-6 sm:mt-8 bg-white rounded-3xl shadow-lg border border-slate-100 p-5 sm:p-8 dark:bg-slate-900 dark:border-slate-800 overflow-hidden">
+      <section className="mt-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:mt-8 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
 
-        <form onSubmit={handleSubmit} className="space-y-6 min-w-0">
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-7">
 
           {/* =========================
               PROFILE PICTURE
           ========================== */}
           <div className="min-w-0">
 
-            <label className="block text-slate-700 font-semibold mb-3 dark:text-slate-200">
-              Profile Picture
-            </label>
+            <span className={labelClass}>Profile Picture</span>
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
 
               {/* Avatar Preview */}
-              <div className="shrink-0">
+              <div className="relative shrink-0">
                 {displayAvatar ? (
                   <img
                     src={displayAvatar}
                     alt="Avatar preview"
-                    className="w-20 h-20 rounded-full object-cover border border-slate-200 shadow-sm dark:border-slate-700"
+                    className="h-20 w-20 rounded-full border border-slate-200 object-cover shadow-sm dark:border-slate-700"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-rose-50 text-rose-800 flex items-center justify-center text-2xl font-bold dark:bg-rose-950/40 dark:text-rose-400">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-rose-50 font-serif text-2xl font-semibold text-rose-800 dark:bg-rose-950/40 dark:text-rose-400">
                     {avatarLetter}
                   </div>
                 )}
+                <span className="absolute -right-1 -bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-rose-800 text-white shadow-md dark:bg-rose-600">
+                  <LuCamera size={15} />
+                </span>
               </div>
 
               {/* File Input */}
@@ -261,7 +275,7 @@ function Profile() {
                     text-sm
                     text-slate-700
                     dark:border-slate-700
-                    dark:bg-slate-800
+                    dark:bg-slate-950
                     dark:text-slate-300
                     file:mr-3
                     file:rounded-lg
@@ -278,13 +292,12 @@ function Profile() {
                     dark:hover:file:bg-rose-500
                   "
                 />
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  PNG or JPG recommended. Square images look best. Maximum 5MB.
+                </p>
               </div>
 
             </div>
-
-            <p className="text-sm text-slate-500 mt-2 dark:text-slate-400">
-              PNG or JPG recommended. Square images look best. Maximum 5MB.
-            </p>
 
           </div>
 
@@ -293,34 +306,17 @@ function Profile() {
           ========================== */}
           <div className="min-w-0">
 
-            <label className="block text-slate-700 font-semibold mb-2 dark:text-slate-200">
+            <label htmlFor="username" className={labelClass}>
               Username
             </label>
 
             <input
+              id="username"
               type="text"
               name="username"
               value={formData.username}
               onChange={handleChange}
-              className="
-                block
-                w-full
-                min-w-0
-                box-border
-                border
-                border-slate-300
-                rounded-xl
-                px-4
-                py-3
-                bg-white
-                text-slate-900
-                focus:ring-2
-                focus:ring-rose-800
-                focus:outline-none
-                dark:bg-slate-800
-                dark:border-slate-700
-                dark:text-white
-              "
+              className={inputClass}
             />
 
           </div>
@@ -328,72 +324,38 @@ function Profile() {
           {/* =========================
               FIRST + LAST NAME
           ========================== */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
+          <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
 
             <div className="min-w-0">
 
-              <label className="block text-slate-700 font-semibold mb-2 dark:text-slate-200">
+              <label htmlFor="first_name" className={labelClass}>
                 First Name
               </label>
 
               <input
+                id="first_name"
                 type="text"
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleChange}
-                className="
-                  block
-                  w-full
-                  min-w-0
-                  box-border
-                  border
-                  border-slate-300
-                  rounded-xl
-                  px-4
-                  py-3
-                  bg-white
-                  text-slate-900
-                  focus:ring-2
-                  focus:ring-rose-800
-                  focus:outline-none
-                  dark:bg-slate-800
-                  dark:border-slate-700
-                  dark:text-white
-                "
+                className={inputClass}
               />
 
             </div>
 
             <div className="min-w-0">
 
-              <label className="block text-slate-700 font-semibold mb-2 dark:text-slate-200">
+              <label htmlFor="last_name" className={labelClass}>
                 Last Name
               </label>
 
               <input
+                id="last_name"
                 type="text"
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleChange}
-                className="
-                  block
-                  w-full
-                  min-w-0
-                  box-border
-                  border
-                  border-slate-300
-                  rounded-xl
-                  px-4
-                  py-3
-                  bg-white
-                  text-slate-900
-                  focus:ring-2
-                  focus:ring-rose-800
-                  focus:outline-none
-                  dark:bg-slate-800
-                  dark:border-slate-700
-                  dark:text-white
-                "
+                className={inputClass}
               />
 
             </div>
@@ -405,34 +367,17 @@ function Profile() {
           ========================== */}
           <div className="min-w-0">
 
-            <label className="block text-slate-700 font-semibold mb-2 dark:text-slate-200">
+            <label htmlFor="email" className={labelClass}>
               Email Address
             </label>
 
             <input
+              id="email"
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="
-                block
-                w-full
-                min-w-0
-                box-border
-                border
-                border-slate-300
-                rounded-xl
-                px-4
-                py-3
-                bg-white
-                text-slate-900
-                focus:ring-2
-                focus:ring-rose-800
-                focus:outline-none
-                dark:bg-slate-800
-                dark:border-slate-700
-                dark:text-white
-              "
+              className={inputClass}
             />
 
           </div>
@@ -440,117 +385,66 @@ function Profile() {
           {/* =========================
               ACTION BUTTONS
           ========================== */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+          <div className="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:gap-4 dark:border-slate-800">
 
             <button
               type="submit"
               disabled={saving}
-              className={`
-                w-full
-                sm:flex-1
-                min-w-0
-                font-semibold
-                py-3
-                px-4
-                rounded-xl
-                transition
-                duration-300
-                shadow-md
-                hover:shadow-lg
-                text-white
-                ${saving
-                  ? "bg-slate-400 cursor-not-allowed dark:bg-slate-700"
-                  : "bg-rose-800 hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
-                }
-              `}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white shadow-lg transition sm:flex-1 ${
+                saving
+                  ? "cursor-not-allowed bg-slate-400 shadow-none dark:bg-slate-700"
+                  : "bg-rose-800 shadow-rose-900/20 hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
+              }`}
             >
-              {saving ? "Saving..." : "💾 Update Profile"}
+              <LuSave size={18} />
+              {saving ? "Saving..." : "Update Profile"}
             </button>
 
             <Link
               to="/change-password"
-              className="
-                w-full
-                sm:flex-1
-                min-w-0
-                bg-slate-900
-                hover:bg-black
-                text-white
-                font-semibold
-                py-3
-                px-4
-                rounded-xl
-                transition
-                duration-300
-                shadow-md
-                hover:shadow-lg
-                text-center
-                dark:bg-white
-                dark:text-slate-900
-                dark:hover:bg-slate-200
-              "
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-800 transition hover:bg-slate-50 sm:flex-1 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
             >
-              🔒 Change Password
+              <LuLock size={18} />
+              Change Password
             </Link>
 
           </div>
 
         </form>
-      </div>
+      </section>
 
       {/* =========================
           ACCOUNT INFORMATION
       ========================== */}
-      <div className="w-full mt-6 sm:mt-8 bg-rose-100 border border-rose-100 rounded-2xl p-5 sm:p-6 dark:bg-rose-950/20 dark:border-rose-900/40 overflow-hidden">
+      <section className="mt-6 overflow-hidden rounded-3xl border border-rose-100 bg-rose-50/60 p-6 sm:mt-8 sm:p-8 dark:border-rose-900/40 dark:bg-rose-950/20">
 
-        <h2 className="text-xl font-bold text-slate-800 mb-4 dark:text-white">
+        <h2 className="mb-5 flex items-center gap-2 font-serif text-xl font-semibold text-slate-900 dark:text-white">
+          <LuUserRound size={20} className="text-rose-800 dark:text-rose-400" />
           Account Information
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-700 dark:text-slate-300">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {infoItems.map((item) => (
+            <div
+              key={item.label}
+              className="min-w-0 rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-900"
+            >
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {item.label}
+              </dt>
+              <dd className="mt-1 flex items-center gap-2 wrap-break-words text-slate-800 dark:text-slate-200">
+                {item.value || (
+                  <span className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
+                    <LuInfo size={14} />
+                    Not set
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-          <div className="min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">
-              Username:
-            </span>
-
-            <p className="wrap-break-words">
-              {formData.username || "Not set"}
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">
-              Email:
-            </span>
-
-            <p className="wrap-break-words">
-              {formData.email || "Not set"}
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">
-              First Name:
-            </span>
-
-            <p className="wrap-break-words">
-              {formData.first_name || "Not set"}
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">
-              Last Name:
-            </span>
-
-            <p className="wrap-break-words">
-              {formData.last_name || "Not set"}
-            </p>
-          </div>
-
-        </div>
-      </div>
+      </section>
 
     </div>
   );

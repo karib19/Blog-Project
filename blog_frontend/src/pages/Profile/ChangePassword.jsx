@@ -1,7 +1,34 @@
 import toast from "react-hot-toast";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  LuLock,
+  LuEye,
+  LuEyeOff,
+  LuShieldCheck,
+  LuCircleCheck,
+  LuCircleX,
+  LuLightbulb,
+} from "react-icons/lu";
 import api from "../../api/axios";
+
+const inputClass =
+  "block w-full min-w-0 box-border rounded-xl border border-slate-300 bg-white py-3 pl-4 pr-12 text-slate-900 placeholder:text-slate-400 transition focus:border-rose-800 focus:outline-none focus:ring-4 focus:ring-rose-800/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-rose-500 dark:focus:ring-rose-500/20";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300";
+
+function ToggleButton({ shown, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={shown ? "Hide password" : "Show password"}
+      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-rose-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400"
+    >
+      {shown ? <LuEyeOff size={18} /> : <LuEye size={18} />}
+    </button>
+  );
+}
 
 function ChangePassword() {
   const navigate = useNavigate();
@@ -88,246 +115,244 @@ function ChangePassword() {
     }
   };
 
+  const strength = passwordStrength();
+
+  const strengthMeta = {
+    Weak: { bars: 1, bar: "bg-rose-500", text: "text-rose-600 dark:text-rose-400" },
+    Medium: { bars: 2, bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" },
+    Strong: { bars: 3, bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
+  };
+
+  const meta = strengthMeta[strength];
+
+  const submitDisabled =
+    loading ||
+    !passwordsMatch ||
+    strength === "Weak";
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
+    <div className="mx-auto w-full max-w-3xl overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
 
-      <div className="bg-linear-to-r from-rose-800 to-slate-900 rounded-3xl p-8 text-white shadow-xl">
+      {/* =========================
+          HEADER
+      ========================== */}
+      <section className="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-white shadow-xl shadow-slate-900/10 sm:p-10 dark:ring-1 dark:ring-slate-800">
+        <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-rose-700/40 blur-3xl" />
 
-        <h1
-          className="text-4xl font-semibold"
-          style={{ fontFamily: "var(--font-serif, serif)" }}
-        >
-          Change Password
-        </h1>
+        <div className="relative flex items-start gap-4 sm:gap-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-rose-200 ring-1 ring-white/15">
+            <LuShieldCheck size={28} />
+          </div>
 
-        <p className="mt-3 text-rose-100">
-          Keep your account secure by using a strong password.
-        </p>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300">
+              Security
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight wrap-break-words sm:text-4xl">
+              Change Password
+            </h1>
+            <p className="mt-2 text-sm text-slate-300 sm:text-base">
+              Keep your account secure by using a strong password.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      </div>
+      {/* =========================
+          FORM
+      ========================== */}
+      <section className="mt-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:mt-8 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
 
-      <form
-        onSubmit={handleSubmit}
-        className="mt-8 bg-white rounded-3xl shadow-lg border border-slate-200 p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800"
-      >
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
 
-        <div>
+          {/* Current Password */}
+          <div className="min-w-0">
 
-          <label className="block font-semibold mb-2 text-slate-700 dark:text-slate-200">
-            Current Password
-          </label>
+            <label htmlFor="old_password" className={labelClass}>
+              Current Password
+            </label>
 
-           <div className="relative">
-
+            <div className="relative">
               <input
+                id="old_password"
                 type={showOldPassword ? "text" : "password"}
                 name="old_password"
-                placeholder="Enter password"
+                placeholder="Enter current password"
                 value={formData.old_password}
                 onChange={handleChange}
                 required
-                className="w-full border border-slate-300 rounded-xl px-4 py-3 pr-24 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                className={inputClass}
               />
 
-              <button
-                type="button"
-                onClick={() => setShowOldPassword(!showOldPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-rose-800 hover:text-rose-900 transition dark:text-rose-400 dark:hover:text-rose-300"
-              >
-                {showOldPassword ? "Hide" : "Show"}
-              </button>
-
+              <ToggleButton
+                shown={showOldPassword}
+                onToggle={() => setShowOldPassword(!showOldPassword)}
+              />
             </div>
 
-        </div>
+          </div>
 
-        <div>
+          {/* New Password */}
+          <div className="min-w-0">
 
-          <label className="block font-semibold mb-2 text-slate-700 dark:text-slate-200">
-            New Password
-          </label>
+            <label htmlFor="new_password" className={labelClass}>
+              New Password
+            </label>
 
-          <div className="relative">
+            <div className="relative">
+              <input
+                id="new_password"
+                type={showNewPassword ? "text" : "password"}
+                name="new_password"
+                placeholder="New password"
+                value={formData.new_password}
+                onChange={handleChange}
+                required
+                className={inputClass}
+              />
 
-            <input
-              type={
-                showNewPassword
-                  ? "text"
-                  : "password"
-              }
-              name="new_password"
-              placeholder="New Password"
-              value={formData.new_password}
-              onChange={handleChange}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 pr-24 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-              required
-            />
+              <ToggleButton
+                shown={showNewPassword}
+                onToggle={() => setShowNewPassword(!showNewPassword)}
+              />
+            </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setShowNewPassword(
-                  !showNewPassword
-                )
-              }
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-rose-800 hover:text-rose-900 transition dark:text-rose-400 dark:hover:text-rose-300"
-            >
-              {showNewPassword ? "Hide" : "Show"}
-            </button>
+            {/* Strength meter */}
+            <div className="mt-3">
+              <div className="flex gap-1.5" aria-hidden="true">
+                {[1, 2, 3].map((n) => (
+                  <span
+                    key={n}
+                    className={`h-1.5 flex-1 rounded-full transition-colors ${
+                      formData.new_password && meta.bars >= n
+                        ? meta.bar
+                        : "bg-slate-200 dark:bg-slate-800"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Password Strength:
+                {formData.new_password && (
+                  <span className={`ml-2 font-semibold ${meta.text}`}>
+                    {strength}
+                  </span>
+                )}
+              </p>
+            </div>
 
           </div>
 
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Password Strength:
-            <span
-              className={`ml-2 font-semibold ${
-                passwordStrength() === "Strong"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : passwordStrength() === "Medium"
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-rose-600 dark:text-rose-400"
-              }`}
-            >
-              {passwordStrength()}
-            </span>
-          </p>
+          {/* Confirm Password */}
+          <div className="min-w-0">
 
-        </div>
+            <label htmlFor="confirm_password" className={labelClass}>
+              Confirm New Password
+            </label>
 
-        <div>
+            <div className="relative">
+              <input
+                id="confirm_password"
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirm_password"
+                placeholder="Re-enter new password"
+                value={formData.confirm_password}
+                onChange={handleChange}
+                required
+                className={inputClass}
+              />
 
-          <label className="block font-semibold mb-2 text-slate-700 dark:text-slate-200">
-            Confirm New Password
-          </label>
+              <ToggleButton
+                shown={showConfirmPassword}
+                onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
+              />
+            </div>
 
-          <div className="relative">
-
-            <input
-              type={
-                showConfirmPassword
-                  ? "text"
-                  : "password"
-              }
-              name="confirm_password"
-              placeholder="Confirm Password"
-              value={formData.confirm_password}
-              onChange={handleChange}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 pr-24 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-              required
-            />
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowConfirmPassword(
-                  !showConfirmPassword
-                )
-              }
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-rose-800 hover:text-rose-900 transition dark:text-rose-400 dark:hover:text-rose-300"
-            >
-              {showConfirmPassword ? "Hide" : "Show"}
-            </button>
+            {formData.confirm_password && (
+              <p
+                className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${
+                  passwordsMatch
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {passwordsMatch ? (
+                  <>
+                    <LuCircleCheck size={16} />
+                    Passwords match
+                  </>
+                ) : (
+                  <>
+                    <LuCircleX size={16} />
+                    Passwords do not match
+                  </>
+                )}
+              </p>
+            )}
 
           </div>
 
-          {formData.confirm_password && (
-            <p
-              className={`mt-2 text-sm font-medium ${
-                passwordsMatch
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400"
-              }`}
-            >
-              {passwordsMatch
-                ? "✅ Passwords match"
-                : "❌ Passwords do not match"}
-            </p>
-          )}
-
-          <div className="pt-4">
+          {/* Submit */}
+          <div className="border-t border-slate-100 pt-6 dark:border-slate-800">
 
             <button
               type="submit"
-              disabled={
-                loading ||
-                !passwordsMatch ||
-                passwordStrength() === "Weak"
-              }
-              className={`w-full py-3 rounded-xl font-semibold text-white transition duration-300 ${
-                loading ||
-                !passwordsMatch ||
-                passwordStrength() === "Weak"
-                  ? "bg-slate-400 cursor-not-allowed dark:bg-slate-700"
-                  : "bg-rose-800 hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
+              disabled={submitDisabled}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white shadow-lg transition duration-300 ${
+                submitDisabled
+                  ? "cursor-not-allowed bg-slate-400 shadow-none dark:bg-slate-700"
+                  : "bg-rose-800 shadow-rose-900/20 hover:bg-rose-900 dark:bg-rose-600 dark:hover:bg-rose-500"
               }`}
             >
               {loading ? (
-                <span className="flex items-center justify-center gap-3">
-
-                  <svg
-                    className="animate-spin h-5 w-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-20"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-
-                    <path
-                      className="opacity-100"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path>
-
-                  </svg>
-
+                <>
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
                   Updating Password...
-
-                </span>
+                </>
               ) : (
-                "🔒 Change Password"
+                <>
+                  <LuLock size={18} />
+                  Change Password
+                </>
               )}
             </button>
 
           </div>
 
-        </div>
+        </form>
+      </section>
 
-      </form>
+      {/* =========================
+          SECURITY TIPS
+      ========================== */}
+      <section className="mt-6 overflow-hidden rounded-3xl border border-amber-200 bg-amber-50/70 p-6 sm:mt-8 sm:p-8 dark:border-amber-900/40 dark:bg-amber-950/20">
 
-      <div className="mt-8 bg-amber-50 border border-amber-200 rounded-2xl p-6 dark:bg-amber-950/20 dark:border-amber-900/40">
-
-        <h2 className="text-xl font-bold text-slate-800 mb-3 dark:text-white">
+        <h2 className="mb-4 flex items-center gap-2 font-serif text-xl font-semibold text-slate-900 dark:text-white">
+          <LuLightbulb size={20} className="text-amber-600 dark:text-amber-400" />
           Security Tips
         </h2>
 
-        <ul className="space-y-2 text-slate-700 list-disc list-inside dark:text-slate-300">
-
-          <li>
+        <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+          <li className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
             Use at least <strong>8 characters</strong>.
           </li>
-
-          <li>
+          <li className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
             Mix uppercase, lowercase, numbers and symbols.
           </li>
-
-          <li>
+          <li className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
             Never reuse passwords from other websites.
           </li>
-
-          <li>
+          <li className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
             After changing your password you'll need to login again.
           </li>
-
         </ul>
 
-      </div>
+      </section>
 
     </div>
   );

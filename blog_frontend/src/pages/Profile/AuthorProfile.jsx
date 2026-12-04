@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import api from "../../api/axios";
+import { LuCheck, LuPlus } from "react-icons/lu";
 import PostCard from "../../components/post/PostCard";
 
 function AuthorProfile() {
@@ -100,7 +101,7 @@ function AuthorProfile() {
     <div className="max-w-7xl mx-auto px-4 py-10">
 
       {/* Author Header */}
-      <div className="bg-linear-to-r from-rose-800 to-slate-800 rounded-3xl shadow-xl text-white p-8 mb-10">
+      <div className="relative overflow-hidden bg-linear-to-r from-rose-800 to-slate-900 rounded-3xl shadow-xl shadow-slate-900/10 text-white p-8 sm:p-10 mb-12 dark:ring-1 dark:ring-slate-800">
 
         <div className="flex flex-col md:flex-row items-center gap-6">
 
@@ -158,17 +159,25 @@ function AuthorProfile() {
             <button
               onClick={handleFollowToggle}
               disabled={followLoading}
-              className={`px-6 py-2.5 rounded-full font-semibold text-sm transition disabled:opacity-50 ${
+              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-semibold text-sm transition disabled:opacity-50 ${
                 author.is_following
                   ? "bg-white/10 border border-white/40 text-white hover:bg-white/20"
-                  : "bg-white text-rose-800 hover:bg-rose-50"
+                  : "bg-white text-rose-800 shadow-lg shadow-black/10 hover:bg-rose-50"
               }`}
             >
-              {followLoading
-                ? "..."
-                : author.is_following
-                ? "Following ✓"
-                : "+ Follow"}
+              {followLoading ? (
+                "..."
+              ) : author.is_following ? (
+                <>
+                  <LuCheck size={16} />
+                  Following
+                </>
+              ) : (
+                <>
+                  <LuPlus size={16} />
+                  Follow
+                </>
+              )}
             </button>
           )}
 
@@ -178,16 +187,13 @@ function AuthorProfile() {
 
       {/* Posts */}
 
-      <h2
-        className="text-2xl font-semibold text-slate-900 mb-6 dark:text-white"
-        style={{ fontFamily: "var(--font-serif, serif)" }}
-      >
+      <h2 className="font-serif text-2xl font-semibold text-slate-900 mb-6 dark:text-white">
         Articles by {author.username}
       </h2>
 
       {posts.length === 0 ? (
 
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-16 text-center dark:bg-slate-900 dark:border-slate-800">
+        <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-16 text-center dark:bg-slate-900 dark:border-slate-700">
 
           <p className="text-slate-500 dark:text-slate-400">
             This author hasn't published any posts yet.

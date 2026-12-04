@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
+import { LuArrowDown, LuSearch, LuSparkles } from "react-icons/lu";
 import api from "../../api/axios";
 import PostCard from "../../components/post/PostCard";
 import TrendingStrip from "../../components/post/TrendingStrip";
@@ -78,277 +79,252 @@ function Home() {
     } else {
       setSearchParams({}, { replace: true });
     }
-  }, [category]);
+  }, [category, setSearchParams]);
+
+  const selectClass =
+    "w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-10 text-sm text-slate-900 transition focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white";
+
+  const pagerBtn = (enabled) =>
+    `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+      enabled
+        ? "bg-slate-900 text-white hover:bg-rose-800 dark:bg-white dark:text-slate-900 dark:hover:bg-rose-400"
+        : "cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600"
+    }`;
+
+  const filters = [
+    {
+      id: "filter-category",
+      label: "Category",
+      value: category,
+      onChange: setCategory,
+      options: [
+        { value: "", label: "All categories" },
+        ...categories.map((c) => ({ value: c.id, label: c.name })),
+      ],
+    },
+    {
+      id: "filter-tag",
+      label: "Tag",
+      value: tag,
+      onChange: setTag,
+      options: [
+        { value: "", label: "All tags" },
+        ...tags.map((t) => ({ value: t.id, label: t.name })),
+      ],
+    },
+    {
+      id: "filter-sort",
+      label: "Sort by",
+      value: ordering,
+      onChange: setOrdering,
+      options: [
+        { value: "-created_at", label: "Newest" },
+        { value: "created_at", label: "Oldest" },
+        { value: "-updated_at", label: "Recently updated" },
+        { value: "-views", label: "Most viewed" },
+      ],
+    },
+  ];
 
   return (
-    <div className="space-y-10">
-
+    <div className="space-y-12">
       <TrendingStrip />
 
-      {/* Hero */}
+      {/* Editorial introduction */}
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#161b2b] text-white shadow-2xl shadow-slate-900/10">
+        <div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_10%_20%,rgba(190,24,93,.32),transparent_48%),linear-gradient(110deg,#161b2b_0%,#20243a_58%,#241b2d_100%)]" />
+        <div className="absolute inset-y-0 right-0 -z-10 hidden w-[47%] lg:block">
+          <img
+            src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=85"
+            alt=""
+            className="h-full w-full object-cover opacity-75"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#161b2b] via-[#161b2b]/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#161b2b]/50 to-transparent" />
+        </div>
+        <div aria-hidden="true" className="absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full border border-white/10 lg:right-[30%]" />
+        <div aria-hidden="true" className="absolute -right-8 -top-16 -z-10 h-56 w-56 rounded-full border border-white/10 lg:right-[35%]" />
 
-      <section className="rounded-3xl bg-linear-to-r from-rose-900 via-rose-950 to-slate-800 text-white p-10 shadow-xl">
-
-        <div className="max-w-3xl">
-
-          <p
-            className="uppercase tracking-widest text-rose-300 text-xs mb-3"
-            style={{ fontFamily: "var(--font-mono, monospace)" }}
-          >
-            History · Sports · Politics · and more
+        <div className="relative max-w-3xl px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-20">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">
+            <LuSparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            A journal for curious minds
           </p>
 
-          <h1
-            className="text-5xl font-semibold mb-4"
-            style={{ fontFamily: "var(--font-serif, serif)" }}
-          >
-            Discover Amazing Stories
+          <h1 className="max-w-2xl font-serif text-[2.65rem] leading-[1.08] font-medium tracking-tight sm:text-5xl lg:text-[4.4rem]">
+            Stories that make you <span className="italic text-rose-300">think.</span>
           </h1>
 
-          <p className="text-rose-100 text-lg mb-8">
-            Programming, AI, Technology, Lifestyle
-            and everything in between.
+          <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+            Fresh perspectives on technology, culture and the ideas shaping our world — from writers who care about the details.
           </p>
 
-          <div className="flex flex-col md:flex-row gap-3">
-
-            <input
-              type="text"
-              placeholder="Search articles..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="flex-1 rounded-xl px-5 py-4 text-slate-900 outline-none"
-            />
-
+          <form
+            role="search"
+            onSubmit={(e) => e.preventDefault()}
+            className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/10 bg-white p-2 shadow-2xl shadow-black/25 sm:flex-row"
+          >
+            <label htmlFor="post-search" className="sr-only">
+              Search articles
+            </label>
+            <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
+              <LuSearch className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+              <input
+                id="post-search"
+                type="search"
+                placeholder="Find a story, topic or author..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                className="min-w-0 flex-1 bg-transparent py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+            </div>
             <button
-              className="bg-white text-rose-800 px-8 rounded-xl font-semibold hover:bg-rose-50 transition"
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-800 px-6 py-3 text-sm font-semibold text-white transition hover:bg-rose-900 active:scale-[.98]"
             >
-              Search
+              Explore stories
+              <LuArrowDown className="h-4 w-4 -rotate-45" aria-hidden="true" />
             </button>
+          </form>
 
-          </div>
-
+          <p className="mt-5 text-xs font-medium tracking-wide text-slate-400">
+            Programming <span className="mx-2 text-rose-400">·</span> AI <span className="mx-2 text-rose-400">·</span> Culture <span className="mx-2 text-rose-400">·</span> More
+          </p>
         </div>
-
+        <div className="absolute bottom-6 right-8 hidden items-center gap-2 text-[10px] font-medium uppercase tracking-[0.22em] text-white/60 lg:flex">
+          <span className="h-px w-8 bg-rose-300/70" />
+          Read something different
+        </div>
       </section>
 
-      {/* Filters */}
+      {/* ================= Toolbar ================= */}
 
-      <section className="bg-white rounded-2xl shadow-lg p-6 dark:bg-slate-900 dark:border dark:border-slate-800">
-
-        <div className="grid md:grid-cols-3 gap-6">
-
-          <div>
-
-            <label className="font-semibold mb-2 block text-slate-700 dark:text-slate-200">
-              Category
-            </label>
-
-            <select
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setPage(1);
-              }}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+      <section
+        aria-label="Filter articles"
+        className="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:grid-cols-3 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+      >
+        {filters.map((f) => (
+          <div key={f.id}>
+            <label
+              htmlFor={f.id}
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
             >
-              <option value="">
-                All Categories
-              </option>
-
-              {categories.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.id}
-                >
-                  {item.name}
-                </option>
-              ))}
-
-            </select>
-
-          </div>
-
-          <div>
-
-            <label className="font-semibold mb-2 block text-slate-700 dark:text-slate-200">
-              Tag
+              {f.label}
             </label>
-
-            <select
-              value={tag}
-              onChange={(e) => {
-                setTag(e.target.value);
-                setPage(1);
-              }}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-            >
-              <option value="">
-                All Tags
-              </option>
-
-              {tags.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.id}
-                >
-                  {item.name}
-                </option>
-              ))}
-
-            </select>
-
+            <div className="relative">
+              <select
+                id={f.id}
+                value={f.value}
+                onChange={(e) => {
+                  f.onChange(e.target.value);
+                  setPage(1);
+                }}
+                className={selectClass}
+              >
+                {f.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+              >
+                ▾
+              </span>
+            </div>
           </div>
-
-          <div>
-
-            <label className="font-semibold mb-2 block text-slate-700 dark:text-slate-200">
-              Sort
-            </label>
-
-            <select
-              value={ordering}
-              onChange={(e) => {
-                setOrdering(e.target.value);
-                setPage(1);
-              }}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-            >
-              <option value="-created_at">
-                Newest
-              </option>
-
-              <option value="created_at">
-                Oldest
-              </option>
-
-              <option value="-updated_at">
-                Recently Updated
-              </option>
-
-              <option value="-views">
-                Most Viewed
-              </option>
-
-            </select>
-
-          </div>
-
-        </div>
-
+        ))}
       </section>
 
-      {/* Heading */}
+      {/* ================= Heading ================= */}
 
-      <div className="flex justify-between items-center">
+      <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+        <div>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-rose-800 dark:text-rose-400">
+            Fresh reads
+          </p>
+          <h2 className="font-serif text-3xl font-semibold text-slate-900 sm:text-4xl dark:text-white">
+            Latest Articles
+          </h2>
+        </div>
 
-        <h2
-          className="text-3xl font-semibold text-slate-900 dark:text-white"
-          style={{ fontFamily: "var(--font-serif, serif)" }}
-        >
-          Latest Articles
-        </h2>
-
-        <span className="text-slate-500 dark:text-slate-400">
-          {posts.length} Posts
+        <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {posts.length} {posts.length === 1 ? "post" : "posts"}
         </span>
-
       </div>
 
-      {loading ? (
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+      {/* ================= Grid ================= */}
 
+      {loading ? (
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
           {[1, 2, 3, 4, 5, 6].map((item) => (
             <div
               key={item}
-              className="bg-white rounded-2xl shadow-md overflow-hidden animate-pulse dark:bg-slate-900"
+              className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900"
             >
-              <div className="h-60 bg-slate-300 dark:bg-slate-800"></div>
-
-              <div className="p-6 space-y-4">
-
-                <div className="h-4 bg-slate-300 rounded w-1/3 dark:bg-slate-800"></div>
-
-                <div className="h-6 bg-slate-300 rounded dark:bg-slate-800"></div>
-
-                <div className="h-4 bg-slate-300 rounded dark:bg-slate-800"></div>
-
-                <div className="h-4 bg-slate-300 rounded w-2/3 dark:bg-slate-800"></div>
-
+              <div className="aspect-16/10 animate-pulse bg-slate-200 dark:bg-slate-800" />
+              <div className="space-y-4 p-6">
+                <div className="h-3 w-1/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-6 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-4 w-5/6 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
               </div>
-
             </div>
           ))}
-
         </div>
-
       ) : posts.length === 0 ? (
-
-        <div className="bg-white rounded-2xl shadow-lg p-20 text-center dark:bg-slate-900 dark:border dark:border-slate-800">
-
-          <h3 className="text-3xl font-bold mb-3 text-slate-900 dark:text-white">
-            No Posts Found
-          </h3>
-
-          <p className="text-slate-500 dark:text-slate-400">
-            Try changing your search or filters.
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center dark:border-slate-700 dark:bg-slate-900">
+          <p className="mb-2 font-serif text-3xl italic text-slate-400 dark:text-slate-600">
+            Nothing here yet
           </p>
-
+          <h3 className="mb-2 text-xl font-semibold text-slate-900 dark:text-white">
+            No posts found
+          </h3>
+          <p className="text-slate-500 dark:text-slate-400">
+            Try a different search term or clear the filters.
+          </p>
         </div>
-
       ) : (
-
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-            />
+            <PostCard key={post.id} post={post} />
           ))}
-
         </div>
-
       )}
 
-      {/* Pagination */}
+      {/* ================= Pagination ================= */}
 
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-
+      <nav
+        aria-label="Pagination"
+        className="flex items-center justify-between gap-4 border-t border-slate-200 pt-8 dark:border-slate-800"
+      >
         <button
+          type="button"
           onClick={() => setPage((prev) => prev - 1)}
           disabled={!previousPage}
-          className={`px-6 py-3 rounded-xl font-semibold transition ${
-            previousPage
-              ? "bg-rose-800 hover:bg-rose-900 text-white dark:bg-rose-600 dark:hover:bg-rose-500"
-              : "bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
-          }`}
+          className={pagerBtn(!!previousPage)}
         >
           ← Previous
         </button>
 
-        <div className="bg-white shadow rounded-xl px-6 py-3 font-semibold text-slate-900 dark:bg-slate-900 dark:text-white dark:border dark:border-slate-800">
-
-          Page {page}
-
-        </div>
+        <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+          Page <span className="font-semibold text-slate-900 dark:text-white">{page}</span>
+        </span>
 
         <button
+          type="button"
           onClick={() => setPage((prev) => prev + 1)}
           disabled={!nextPage}
-          className={`px-6 py-3 rounded-xl font-semibold transition ${
-            nextPage
-              ? "bg-rose-800 hover:bg-rose-900 text-white dark:bg-rose-600 dark:hover:bg-rose-500"
-              : "bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
-          }`}
+          className={pagerBtn(!!nextPage)}
         >
           Next →
         </button>
-
-      </div>
+      </nav>
 
     </div>
   );

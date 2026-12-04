@@ -77,7 +77,7 @@ This project demonstrates a complete full-stack blog platform using Django REST 
 * Archive by Month
 * Bookmarks
 * Comments (with nested replies)
-* Likes & Bookmark Counts
+* Interactive Likes & Bookmarks on Post Details (authenticated toggles with instant count/state updates)
 * Report / Flag Posts & Comments (with admin moderation)
 * SEO Meta Tags & Open Graph / Twitter Card support
 
@@ -373,6 +373,7 @@ A summary of issues identified and resolved during development:
 * **Draft Editing Bug** — Editing a draft or scheduled post previously failed (empty form) because the edit page reused the public, published-only post detail endpoint. Added a dedicated author-only edit endpoint.
 * **Category/Tag Reselection Bug** — Fixed a data-shape mismatch between the edit endpoint and the edit form that required re-selecting the category/tags on every edit.
 * **Rich Text Paste Formatting** — Pasted `- ` / `* ` list-style text into the editor is now automatically converted into proper bullet lists.
+* **Post Detail Like & Bookmark Controls** — Added working toggle buttons connected to the authenticated like/bookmark endpoints. Counts and active states update after success, and visitors who are not logged in are redirected to login.
 * **Production Hardening** — Disabled `DEBUG`, moved `SECRET_KEY` to environment variables, added HTML sanitization (XSS protection), rate limiting on sensitive endpoints, and token blacklisting on logout.
 
 ---

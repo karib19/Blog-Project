@@ -28,6 +28,8 @@ function AppRoutes() {
   <Route path="/login" element={<Login />} />
   <Route path="/register" element={<Register />} />
   <Route path="/verify-otp" element={<VerifyOTP />}/>
+  <Route path="/forgot-password" element={<ForgotPassword />} />
+  <Route path="/reset-password/:token" element={<ResetPassword />} />
 
 
   <Route element={<MainLayout />}>
@@ -40,8 +42,6 @@ function AppRoutes() {
     <Route path="/posts/:slug/edit" element={<ProtectedRoute><EditPost /></ProtectedRoute>} />
     <Route path="/my-bookmarks" element={<ProtectedRoute><MyBookmarks /></ProtectedRoute>} />
     <Route path="*" element={<NotFound />} />
-    <Route path="/forgot-password" element={<ForgotPassword />} />
-    <Route path="/reset-password/:token" element={<ResetPassword />} />
     <Route path="/author/:username" element={<AuthorProfile />} />
     <Route path="/archive" element={<Archive />} />
     <Route path="/archive/:year/:month" element={<Archive />} />

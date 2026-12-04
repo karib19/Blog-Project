@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -9,7 +9,7 @@ function GoogleLoginButton() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const handleCredentialResponse = async (response) => {
+  const handleCredentialResponse = useCallback(async (response) => {
     try {
       const result = await api.post("auth/google/", {
         credential: response.credential,
@@ -25,7 +25,7 @@ function GoogleLoginButton() {
       console.error(error.response?.data);
       alert("Google login failed. Please try again.");
     }
-  };
+  }, [login, navigate]);
 
   useEffect(() => {
     if (!window.google || !buttonRef.current) return;
@@ -42,7 +42,7 @@ function GoogleLoginButton() {
       text: "continue_with",
       shape: "pill",
     });
-  }, []);
+  }, [handleCredentialResponse]);
 
   return <div ref={buttonRef} className="flex justify-center"></div>;
 }

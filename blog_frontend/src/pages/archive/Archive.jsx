@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { LuArchive, LuCalendarDays, LuChevronRight } from "react-icons/lu";
 import api from "../../api/axios";
 import PostCard from "../../components/post/PostCard";
 
@@ -59,41 +60,41 @@ function Archive() {
   )?.label;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      {/* Header */}
+      <section className="relative overflow-hidden rounded-3xl bg-slate-900 p-8 text-white shadow-xl shadow-slate-900/10 sm:p-10 dark:ring-1 dark:ring-slate-800">
+        <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-rose-700/40 blur-3xl" />
+        <div className="relative flex items-start gap-5">
+          <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-rose-200 sm:flex">
+            <LuArchive size={26} />
+          </span>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300">
+              Archive
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+              Post Archive
+            </h1>
+            <p className="mt-3 text-slate-300">
+              Browse past articles month by month.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      <div className="bg-linear-to-r from-rose-800 to-slate-800 rounded-3xl shadow-xl text-white p-8 mb-10">
-
-        <h1
-          className="text-4xl font-semibold"
-          style={{ fontFamily: "var(--font-serif, serif)" }}
-        >
-          🗄 Post Archive
-        </h1>
-
-        <p className="mt-3 text-rose-100">
-          Browse past articles month by month.
-        </p>
-
-      </div>
-
-      <div className="grid lg:grid-cols-[280px_1fr] gap-10">
-
+      <div className="mt-10 grid gap-8 lg:grid-cols-[280px_1fr] lg:gap-10">
         {/* Month List */}
-        <aside className="lg:sticky lg:top-24 h-fit">
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 dark:bg-slate-900 dark:border-slate-800">
-
-            <h3
-              className="text-lg font-semibold text-slate-900 mb-4 dark:text-white"
-              style={{ fontFamily: "var(--font-serif, serif)" }}
-            >
+        <aside className="h-fit lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="mb-4 flex items-center gap-2 font-serif text-lg font-semibold text-slate-900 dark:text-white">
+              <LuCalendarDays size={18} className="text-rose-800 dark:text-rose-400" />
               Browse by Month
             </h3>
 
             {loadingSummary ? (
               <div className="space-y-3 animate-pulse">
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-8 bg-slate-200 rounded dark:bg-slate-800"></div>
+                  <div key={i} className="h-9 rounded-lg bg-slate-200 dark:bg-slate-800" />
                 ))}
               </div>
             ) : summary.length === 0 ? (
@@ -101,7 +102,7 @@ function Archive() {
                 No archived posts yet.
               </p>
             ) : (
-              <nav className="space-y-1">
+              <nav className="max-h-[60vh] space-y-1 overflow-y-auto pr-1">
                 {summary.map((item) => {
                   const isActive =
                     String(item.year) === year && String(item.month) === month;
@@ -110,94 +111,94 @@ function Archive() {
                     <Link
                       key={`${item.year}-${item.month}`}
                       to={`/archive/${item.year}/${item.month}`}
-                      className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm transition ${
+                      className={`group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
                         isActive
-                          ? "bg-rose-800 text-white font-semibold dark:bg-rose-600"
-                          : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                          ? "bg-rose-800 font-semibold text-white shadow-md shadow-rose-900/20 dark:bg-rose-600"
+                          : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span
-                        className={`text-xs ${
-                          isActive ? "text-rose-100" : "text-slate-400 dark:text-slate-500"
-                        }`}
-                        style={{ fontFamily: "var(--font-mono, monospace)" }}
-                      >
-                        {item.count}
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                        <LuChevronRight
+                          size={14}
+                          className={`transition ${
+                            isActive
+                              ? "opacity-100"
+                              : "opacity-0 group-hover:opacity-100"
+                          }`}
+                        />
                       </span>
                     </Link>
                   );
                 })}
               </nav>
             )}
-
           </div>
-
         </aside>
 
         {/* Posts */}
         <div>
-
           {!hasArchiveSelection ? (
-
-            <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-16 text-center dark:bg-slate-900 dark:border-slate-800">
-              <p className="text-slate-500 dark:text-slate-400">
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center dark:border-slate-700 dark:bg-slate-900">
+              <LuCalendarDays size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="mt-4 text-slate-500 dark:text-slate-400">
                 Select a month from the list to browse articles.
               </p>
             </div>
-
           ) : (
-
             <>
-              <h2
-                className="text-2xl font-semibold text-slate-900 mb-6 dark:text-white"
-                style={{ fontFamily: "var(--font-serif, serif)" }}
-              >
-                {activeLabel || `${month}/${year}`}
-              </h2>
+              <div className="mb-6 flex items-baseline justify-between gap-4">
+                <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">
+                  {activeLabel || `${month}/${year}`}
+                </h2>
+                {!loadingPosts && (
+                  <span className="text-sm text-slate-500 dark:text-slate-400">
+                    {posts.length} {posts.length === 1 ? "post" : "posts"}
+                  </span>
+                )}
+              </div>
 
               {loadingPosts ? (
-
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2">
                   {[1, 2].map((i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-2xl shadow-md overflow-hidden animate-pulse dark:bg-slate-900"
+                      className="animate-pulse overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900"
                     >
-                      <div className="h-48 bg-slate-300 dark:bg-slate-800"></div>
-                      <div className="p-6 space-y-4">
-                        <div className="h-4 bg-slate-300 rounded w-1/3 dark:bg-slate-800"></div>
-                        <div className="h-6 bg-slate-300 rounded dark:bg-slate-800"></div>
+                      <div className="aspect-[16/10] bg-slate-200 dark:bg-slate-800" />
+                      <div className="space-y-4 p-6">
+                        <div className="h-3 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
+                        <div className="h-6 rounded bg-slate-200 dark:bg-slate-800" />
                       </div>
                     </div>
                   ))}
                 </div>
-
               ) : posts.length === 0 ? (
-
-                <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-16 text-center dark:bg-slate-900 dark:border-slate-800">
+                <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center dark:border-slate-700 dark:bg-slate-900">
                   <p className="text-slate-500 dark:text-slate-400">
                     No posts found for this month.
                   </p>
                 </div>
-
               ) : (
-
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2">
                   {posts.map((post) => (
                     <PostCard key={post.id} post={post} />
                   ))}
                 </div>
-
               )}
             </>
-
           )}
-
         </div>
-
       </div>
-
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LuFileText } from "react-icons/lu";
 
 export function injectHeadingIds(html) {
   if (!html) {
@@ -143,12 +144,13 @@ function TableOfContents({ headings = [] }) {
     <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
       {/* Header */}
       <h3
-        className="mb-5 w-full min-w-0 max-w-full text-lg font-semibold text-slate-900 dark:text-white"
+        className="mb-5 flex w-full min-w-0 max-w-full items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white"
         style={{
           fontFamily: "var(--font-serif, serif)",
         }}
       >
-        📑 On This Page
+        <LuFileText className="h-5 w-5 shrink-0 text-rose-800 dark:text-rose-400" />
+        On This Page
       </h3>
 
       {/* Navigation */}

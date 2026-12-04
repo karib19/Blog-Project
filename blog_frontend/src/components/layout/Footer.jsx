@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import api from "../../api/axios";
+import BrandName from "./BrandName";
 
 function Footer() {
   const [categories, setCategories] = useState([]);
@@ -17,22 +18,18 @@ function Footer() {
   }, []);
 
   return (
-    <footer className="mt-16 bg-slate-950 text-slate-300">
+    <footer className="mt-20 border-t border-slate-800 bg-slate-950 text-slate-300">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
 
         {/* Brand */}
         <div>
-          <h2
-            className="text-2xl font-semibold text-white"
-            style={{ fontFamily: "var(--font-serif, serif)" }}
-          >
-            <span className="italic">Blog</span>
-            <span className="text-rose-400">Sphere</span>
+          <h2 className="text-2xl text-white">
+            <BrandName tone="inverse" />
           </h2>
 
           <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">
-            BlogSphere is a home for stories worth reading — history,
-            sports, politics, technology and everything in between,
+            <BrandName tone="inverse" className="text-slate-200" /> is a home for stories worth reading — programming,
+            AI, technology, lifestyle and everything in between,
             written by writers who care about their craft.
           </p>
         </div>
@@ -138,21 +135,21 @@ function Footer() {
           <div className="mt-5 flex flex-wrap gap-2">
             <a
               href="#"
-              className="rounded-lg bg-slate-900 px-3 py-2 text-sm transition hover:bg-rose-800 hover:text-white"
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm ring-1 ring-slate-800 transition hover:bg-rose-800 hover:text-white hover:ring-rose-800"
             >
               Facebook
             </a>
 
             <a
               href="#"
-              className="rounded-lg bg-slate-900 px-3 py-2 text-sm transition hover:bg-rose-800 hover:text-white"
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm ring-1 ring-slate-800 transition hover:bg-rose-800 hover:text-white hover:ring-rose-800"
             >
               Twitter
             </a>
 
             <a
               href="#"
-              className="rounded-lg bg-slate-900 px-3 py-2 text-sm transition hover:bg-rose-800 hover:text-white"
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm ring-1 ring-slate-800 transition hover:bg-rose-800 hover:text-white hover:ring-rose-800"
             >
               Instagram
             </a>
@@ -165,7 +162,7 @@ function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-center sm:px-6 md:flex-row md:text-left">
 
           <p className="text-sm text-slate-400">
-            © 2026 BlogSphere. All rights reserved.
+            © 2026 <BrandName tone="inverse" className="text-slate-300" />. All rights reserved.
           </p>
 
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">

@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  LuBell,
+  LuHeart,
+  LuMessageCircle,
+  LuUser,
+  LuFilePlus,
+  LuBellOff,
+} from "react-icons/lu";
 import api from "../../api/axios";
 
 function timeAgo(dateString) {
@@ -57,10 +65,9 @@ function NotificationBell() {
       });
   };
 
-
   useEffect(() => {
-  loadUnreadCount();
-}, []);
+    loadUnreadCount();
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -108,100 +115,100 @@ function NotificationBell() {
     }
   };
 
-const handleNotificationClick = async (notification) => {
-  if (!notification.is_read) {
-    try {
-      await api.post(
-        `notifications/${notification.id}/read/`
-      );
+  const handleNotificationClick = async (notification) => {
+    if (!notification.is_read) {
+      try {
+        await api.post(
+          `notifications/${notification.id}/read/`
+        );
 
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notification.id
-            ? { ...n, is_read: true }
-            : n
-        )
-      );
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id
+              ? { ...n, is_read: true }
+              : n
+          )
+        );
 
-      setUnreadCount((prev) => Math.max(0, prev - 1));
-    } catch (error) {
-      console.error(error.response?.data);
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      } catch (error) {
+        console.error(error.response?.data);
+      }
     }
-  }
 
-  setOpen(false);
+    setOpen(false);
 
-  if (notification.notification_type === "follow") {
-    navigate(`/author/${notification.sender_username}`);
-  } else if (notification.post_slug) {
-    navigate(`/posts/${notification.post_slug}`);
-  }
-};
+    if (notification.notification_type === "follow") {
+      navigate(`/author/${notification.sender_username}`);
+    } else if (notification.post_slug) {
+      navigate(`/posts/${notification.post_slug}`);
+    }
+  };
 
-const getMessage = (notification) => {
-  if (notification.notification_type === "like") {
-    return (
-      <>
-        <span className="font-semibold text-slate-900 dark:text-white">
-          {notification.sender_username}
-        </span>{" "}
-        liked your post{" "}
-        <span className="font-semibold text-slate-900 dark:text-white">
-          "{notification.post_title}"
-        </span>
-      </>
-    );
-  }
+  const getMessage = (notification) => {
+    if (notification.notification_type === "like") {
+      return (
+        <>
+          <span className="font-semibold text-slate-900 dark:text-white">
+            {notification.sender_username}
+          </span>{" "}
+          liked your post{" "}
+          <span className="font-semibold text-slate-900 dark:text-white">
+            "{notification.post_title}"
+          </span>
+        </>
+      );
+    }
 
-  if (notification.notification_type === "comment") {
-    return (
-      <>
-        <span className="font-semibold text-slate-900 dark:text-white">
-          {notification.sender_username}
-        </span>{" "}
-        commented on{" "}
-        <span className="font-semibold text-slate-900 dark:text-white">
-          "{notification.post_title}"
-        </span>
-      </>
-    );
-  }
+    if (notification.notification_type === "comment") {
+      return (
+        <>
+          <span className="font-semibold text-slate-900 dark:text-white">
+            {notification.sender_username}
+          </span>{" "}
+          commented on{" "}
+          <span className="font-semibold text-slate-900 dark:text-white">
+            "{notification.post_title}"
+          </span>
+        </>
+      );
+    }
 
-  if (notification.notification_type === "follow") {
-    return (
-      <>
-        <span className="font-semibold text-slate-900 dark:text-white">
-          {notification.sender_username}
-        </span>{" "}
-        started following you
-      </>
-    );
-  }
+    if (notification.notification_type === "follow") {
+      return (
+        <>
+          <span className="font-semibold text-slate-900 dark:text-white">
+            {notification.sender_username}
+          </span>{" "}
+          started following you
+        </>
+      );
+    }
 
-  if (notification.notification_type === "new_post") {
-    return (
-      <>
-        <span className="font-semibold text-slate-900 dark:text-white">
-          {notification.sender_username}
-        </span>{" "}
-        published a new post{" "}
-        <span className="font-semibold text-slate-900 dark:text-white">
-          "{notification.post_title}"
-        </span>
-      </>
-    );
-  }
+    if (notification.notification_type === "new_post") {
+      return (
+        <>
+          <span className="font-semibold text-slate-900 dark:text-white">
+            {notification.sender_username}
+          </span>{" "}
+          published a new post{" "}
+          <span className="font-semibold text-slate-900 dark:text-white">
+            "{notification.post_title}"
+          </span>
+        </>
+      );
+    }
 
-  return "New notification";
-};
+    return "New notification";
+  };
 
-const getIcon = (type) => {
-  if (type === "like") return "❤️";
-  if (type === "comment") return "💬";
-  if (type === "follow") return "👤";
-  if (type === "new_post") return "📝";
-  return "🔔";
-};
+  const getIcon = (type) => {
+    if (type === "like") return <LuHeart className="h-4 w-4 text-rose-700 dark:text-rose-400" />;
+    if (type === "comment") return <LuMessageCircle className="h-4 w-4 text-slate-600 dark:text-slate-300" />;
+    if (type === "follow") return <LuUser className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
+    if (type === "new_post") return <LuFilePlus className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+    return <LuBell className="h-4 w-4 text-slate-600 dark:text-slate-300" />;
+  };
 
   return (
     <div
@@ -215,19 +222,7 @@ const getIcon = (type) => {
         title="Notifications"
         aria-label="Notifications"
       >
-        <svg
-          className="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.8}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
-          />
-        </svg>
+        <LuBell className="h-5 w-5" />
 
         {/* Unread Badge */}
         {unreadCount > 0 && (
@@ -261,7 +256,10 @@ const getIcon = (type) => {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-slate-900 dark:text-white">
+              <h3
+                className="font-semibold text-slate-900 dark:text-white"
+                style={{ fontFamily: "var(--font-serif, serif)" }}
+              >
                 Notifications
               </h3>
 
@@ -290,7 +288,9 @@ const getIcon = (type) => {
               </div>
             ) : notifications.length === 0 ? (
               <div className="px-5 py-10 text-center">
-                <div className="mb-2 text-3xl">🔔</div>
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <LuBellOff className="h-6 w-6" />
+                </div>
 
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                   No notifications yet
@@ -332,21 +332,19 @@ const getIcon = (type) => {
                   {/* Type Icon */}
                   <span
                     className={`
-  flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base
-  ${
-    notification.notification_type === "like"
-      ? "bg-rose-50 dark:bg-rose-950/40"
-      : notification.notification_type === "follow"
-      ? "bg-blue-50 dark:bg-blue-950/40"
-      : notification.notification_type === "new_post"
-      ? "bg-emerald-50 dark:bg-emerald-950/40"
-      : "bg-slate-100 dark:bg-slate-800"
-  }
-`}
+                      flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+                      ${
+                        notification.notification_type === "like"
+                          ? "bg-rose-50 dark:bg-rose-950/40"
+                          : notification.notification_type === "follow"
+                          ? "bg-blue-50 dark:bg-blue-950/40"
+                          : notification.notification_type === "new_post"
+                          ? "bg-emerald-50 dark:bg-emerald-950/40"
+                          : "bg-slate-100 dark:bg-slate-800"
+                      }
+                    `}
                   >
-                    {getIcon(
-                      notification.notification_type
-                    )}
+                    {getIcon(notification.notification_type)}
                   </span>
 
                   {/* Content */}

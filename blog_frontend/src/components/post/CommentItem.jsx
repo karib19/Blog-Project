@@ -3,6 +3,7 @@ import { useState } from "react";
 import ReportModal from "../post/ReportModal";
 
 import api from "../../api/axios";
+import { LuTrash2, LuFlag, LuChevronDown, LuChevronRight } from "react-icons/lu";
 
 function Avatar({ username, avatar }) {
   const letter = username ? username.charAt(0).toUpperCase() : "?";
@@ -139,7 +140,7 @@ function CommentItem({
                 title="Delete comment"
                 className="text-xs text-slate-400 hover:text-rose-700 transition disabled:opacity-50 dark:text-slate-500 dark:hover:text-rose-400"
               >
-                {deleting ? "..." : "🗑️"}
+                {deleting ? "..." : <LuTrash2 className="w-4 h-4" />}
               </button>
             ) : (
               /* অন্যের কমেন্ট হলে শুধু Report দেখাবে */
@@ -148,7 +149,7 @@ function CommentItem({
                 className="text-xs text-slate-400 hover:text-rose-700 transition dark:text-slate-500 dark:hover:text-rose-400"
                 title="Report comment"
               >
-                🚩
+                <LuFlag className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -186,7 +187,7 @@ function CommentItem({
               onClick={() => setRepliesOpen((prev) => !prev)}
               className="text-xs font-semibold text-slate-500 hover:text-slate-700 transition flex items-center gap-1 dark:text-slate-400 dark:hover:text-slate-200"
             >
-              <span>{repliesOpen ? "▾" : "▸"}</span>
+              {repliesOpen ? <LuChevronDown className="w-3.5 h-3.5" /> : <LuChevronRight className="w-3.5 h-3.5" />}
 
               {comment.replies.length}{" "}
               {comment.replies.length === 1 ? "reply" : "replies"}

@@ -1,12 +1,21 @@
 import toast from "react-hot-toast";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { LuCheck, LuX, LuArrowRight } from "react-icons/lu";
 import api from "../../api/axios";
 import GoogleLoginButton from "../Auth/GoogleLoginButton";
+import BrandName from "../../components/layout/BrandName";
+import AnimatedAuthBackground from "../../components/layout/AnimatedAuthBackground";
+
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 transition focus:border-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-700/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300";
+
+const errorClass = "mt-1.5 text-sm text-rose-600 dark:text-rose-400";
 
 function Register() {
   const navigate = useNavigate();
-
 
   const [loading, setLoading] = useState(false);
 
@@ -79,23 +88,20 @@ function Register() {
 
     try {
       await api.post("register/", {
-    username: formData.username,
-    first_name: formData.first_name,
-    last_name: formData.last_name,
-    email: formData.email,
-    password: formData.password,
-});
+        username: formData.username,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        email: formData.email,
+        password: formData.password,
+      });
 
-localStorage.setItem(
-  "verify_email",
-  formData.email
-);
+      localStorage.setItem("verify_email", formData.email);
 
-  navigate("/verify-otp", {
-    state: {
-      email: formData.email,
-  },
-});
+      navigate("/verify-otp", {
+        state: {
+          email: formData.email,
+        },
+      });
     } catch (error) {
       if (error.response?.data) {
         setErrors(error.response.data);
@@ -107,291 +113,245 @@ localStorage.setItem(
     }
   };
 
+  const strength = passwordStrength();
+  const strengthStyle =
+    strength === "Strong"
+      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+      : strength === "Medium"
+      ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+      : "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300";
+  const strengthBars =
+    strength === "Strong" ? 3 : strength === "Medium" ? 2 : 1;
+
+  const disabled = loading || !passwordsMatch || strength === "Weak";
+
+  const toggleBtn =
+    "absolute top-1/2 right-3 -translate-y-1/2 rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-800 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-slate-800";
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-rose-900 via-rose-950 to-slate-900 flex items-center justify-center px-4 py-10">
+    <div className="relative isolate flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-slate-50 px-4 py-12 dark:bg-slate-950">
+      <AnimatedAuthBackground />
 
-      <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-8">
-
-        <div className="text-center mb-8">
-
-          <h1
-            className="text-4xl font-semibold text-slate-900"
-            style={{ fontFamily: "var(--font-serif, serif)" }}
-          >
-            Create Account 🚀
-          </h1>
-
-          <p className="text-slate-500 mt-2">
-            Join our blog community today
+      <div className="relative z-10 w-full max-w-2xl rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-slate-900/5 sm:p-10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="mb-8 text-center">
+          <Link to="/" aria-label="BlogSphere home" className="mb-6 inline-flex">
+            <BrandName className="text-2xl" />
+          </Link>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-800 dark:text-rose-400">
+            Join the community
           </p>
-
+          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            Create your account
+          </h1>
+          <p className="mt-3 text-slate-500 dark:text-slate-400">
+            Start writing and sharing stories today.
+          </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6"
-        >
-
-          <div className="grid md:grid-cols-2 gap-5">
-
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid gap-5 md:grid-cols-2">
             <div>
-
-              <label className="block mb-2 font-medium text-slate-700">
+              <label htmlFor="first_name" className={labelClass}>
                 First Name
               </label>
-
               <input
+                id="first_name"
                 type="text"
                 name="first_name"
                 placeholder="First name"
                 value={formData.first_name}
                 onChange={handleChange}
-                className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+                className={inputClass}
               />
-
               {errors.first_name && (
-                <p className="text-rose-600 text-sm mt-1">
-                  {errors.first_name[0]}
-                </p>
+                <p className={errorClass}>{errors.first_name[0]}</p>
               )}
-
             </div>
 
             <div>
-
-              <label className="block mb-2 font-medium text-slate-700">
+              <label htmlFor="last_name" className={labelClass}>
                 Last Name
               </label>
-
               <input
+                id="last_name"
                 type="text"
                 name="last_name"
                 placeholder="Last name"
                 value={formData.last_name}
                 onChange={handleChange}
-                className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+                className={inputClass}
               />
-
               {errors.last_name && (
-                <p className="text-rose-600 text-sm mt-1">
-                  {errors.last_name[0]}
-                </p>
+                <p className={errorClass}>{errors.last_name[0]}</p>
               )}
-
             </div>
-
           </div>
 
           <div>
-
-            <label className="block mb-2 font-medium text-slate-700">
+            <label htmlFor="username" className={labelClass}>
               Username
             </label>
-
             <input
+              id="username"
               type="text"
               name="username"
               placeholder="Choose a username"
               value={formData.username}
               onChange={handleChange}
               required
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+              className={inputClass}
             />
-
             {errors.username && (
-              <p className="text-rose-600 text-sm mt-1">
-                {errors.username[0]}
-              </p>
+              <p className={errorClass}>{errors.username[0]}</p>
             )}
-
           </div>
 
           <div>
-
-            <label className="block mb-2 font-medium text-slate-700">
+            <label htmlFor="email" className={labelClass}>
               Email Address
             </label>
-
             <input
+              id="email"
               type="email"
               name="email"
               placeholder="Enter your email"
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+              className={inputClass}
             />
-
             {errors.email && (
-              <p className="text-rose-600 text-sm mt-1">
-                {errors.email[0]}
-              </p>
+              <p className={errorClass}>{errors.email[0]}</p>
             )}
-
           </div>
 
           <div>
-
-            <label className="block mb-2 font-medium text-slate-700">
+            <label htmlFor="password" className={labelClass}>
               Password
             </label>
-
             <div className="relative">
-
               <input
+                id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
                 placeholder="Create a strong password"
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="w-full border border-slate-300 rounded-xl px-4 py-3 pr-20 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+                className={`${inputClass} pr-16`}
               />
-
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-rose-800 font-medium hover:text-rose-900"
+                className={toggleBtn}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
-
             </div>
 
             {errors.password && (
-              <p className="text-rose-600 text-sm mt-2">
-                {errors.password[0]}
-              </p>
+              <p className={errorClass}>{errors.password[0]}</p>
             )}
 
-            <div className="mt-3 flex items-center gap-3">
-
-              <span className="text-sm font-medium text-slate-700">
-                Password Strength:
-              </span>
-
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                  passwordStrength() === "Strong"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : passwordStrength() === "Medium"
-                    ? "bg-amber-100 text-amber-700"
-                    : "bg-rose-100 text-rose-700"
-                }`}
-              >
-                {passwordStrength()}
-              </span>
-
-            </div>
-
+            {formData.password && (
+              <div className="mt-3 flex items-center gap-3">
+                <div className="flex flex-1 gap-1.5">
+                  {[1, 2, 3].map((bar) => (
+                    <span
+                      key={bar}
+                      className={`h-1.5 flex-1 rounded-full transition ${
+                        bar <= strengthBars
+                          ? strength === "Strong"
+                            ? "bg-emerald-500"
+                            : strength === "Medium"
+                            ? "bg-amber-500"
+                            : "bg-rose-500"
+                          : "bg-slate-200 dark:bg-slate-700"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${strengthStyle}`}
+                >
+                  {strength}
+                </span>
+              </div>
+            )}
           </div>
 
           <div>
-
-            <label className="block mb-2 font-medium text-slate-700">
+            <label htmlFor="confirm_password" className={labelClass}>
               Confirm Password
             </label>
-
             <div className="relative">
-
               <input
-                type={
-                  showConfirmPassword
-                    ? "text"
-                    : "password"
-                }
+                id="confirm_password"
+                type={showConfirmPassword ? "text" : "password"}
                 name="confirm_password"
                 placeholder="Confirm your password"
                 value={formData.confirm_password}
                 onChange={handleChange}
                 required
-                className="w-full border border-slate-300 rounded-xl px-4 py-3 pr-20 bg-white text-slate-900 focus:ring-2 focus:ring-rose-800 focus:outline-none"
+                className={`${inputClass} pr-16`}
               />
-
               <button
                 type="button"
-                onClick={() =>
-                  setShowConfirmPassword(
-                    !showConfirmPassword
-                  )
-                }
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-rose-800 font-medium hover:text-rose-900"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className={toggleBtn}
               >
                 {showConfirmPassword ? "Hide" : "Show"}
               </button>
-
             </div>
 
             {formData.confirm_password && (
-
               <p
-                className={`mt-2 text-sm font-medium ${
+                className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${
                   passwordsMatch
-                    ? "text-emerald-600"
-                    : "text-rose-600"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
                 }`}
               >
-                {passwordsMatch
-                  ? "✅ Passwords match"
-                  : "❌ Passwords do not match"}
+                {passwordsMatch ? <LuCheck size={16} /> : <LuX size={16} />}
+                {passwordsMatch ? "Passwords match" : "Passwords do not match"}
               </p>
-
             )}
-
           </div>
 
           <button
             type="submit"
-            disabled={
-              loading ||
-              !passwordsMatch ||
-              passwordStrength() === "Weak"
-            }
-            className={`w-full py-3 rounded-xl font-semibold text-white transition ${
-              loading ||
-              !passwordsMatch ||
-              passwordStrength() === "Weak"
-                ? "bg-slate-400 cursor-not-allowed"
-                : "bg-rose-800 hover:bg-rose-900"
+            disabled={disabled}
+            className={`group flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white shadow-lg transition ${
+              disabled
+                ? "cursor-not-allowed bg-slate-400 shadow-none"
+                : "bg-rose-800 shadow-rose-900/20 hover:bg-rose-900"
             }`}
           >
-            {loading
-              ? "Creating Account..."
-              : "Create Account"}
+            {loading ? "Creating Account..." : "Create Account"}
+            {!loading && (
+              <LuArrowRight className="transition group-hover:translate-x-0.5" size={18} />
+            )}
           </button>
-
         </form>
 
-
-
-{/* Divider */}
-<div className="flex items-center gap-3 my-6">
-  <div className="flex-1 h-px bg-slate-200"></div>
-  <span className="text-sm text-slate-400">or</span>
-  <div className="flex-1 h-px bg-slate-200"></div>
-</div>
-
-<GoogleLoginButton />
-
-
-
-        <div className="mt-8 text-center border-t border-slate-100 pt-6">
-
-          <p className="text-slate-600">
-            Already have an account?
-          </p>
-
-          <Link
-            to="/login"
-            className="inline-block mt-2 font-semibold text-rose-800 hover:text-rose-900 hover:underline"
-          >
-            Sign In
-          </Link>
-
+        <div className="my-7 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <span className="text-xs font-medium tracking-wide text-slate-400 uppercase">or</span>
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         </div>
 
-      </div>
+        <GoogleLoginButton />
 
+        <p className="mt-8 text-center text-slate-600 dark:text-slate-400">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-semibold text-rose-800 transition hover:text-rose-900 hover:underline dark:text-rose-400"
+          >
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { LuBookmark, LuClock, LuEye, LuHeart, LuArrowRight } from "react-icons/lu";
 import api from "../../api/axios";
 
 function PostCard({ post }) {
@@ -10,9 +11,10 @@ function PostCard({ post }) {
   const [likesCount, setLikesCount] = useState(post.likes_count);
 
   const [bookmarked, setBookmarked] = useState(post.is_bookmarked);
-  const [bookmarksCount, setBookmarksCount] = useState(
-    post.bookmarks_count
-  );
+  const [bookmarksCount, setBookmarksCount] = useState(post.bookmarks_count);
+
+  const requireLogin = () =>
+    navigate("/login", { state: { from: location.pathname } });
 
   // =========================
   // LIKE
@@ -20,24 +22,10 @@ function PostCard({ post }) {
   const handleLike = async () => {
     try {
       await api.post(`posts/${post.slug}/like/`);
-
-      if (liked) {
-        setLiked(false);
-        setLikesCount((prev) => prev - 1);
-      } else {
-        setLiked(true);
-        setLikesCount((prev) => prev + 1);
-      }
+      setLiked((prev) => !prev);
+      setLikesCount((prev) => (liked ? prev - 1 : prev + 1));
     } catch (error) {
-      if (error.response?.status === 401) {
-        navigate("/login", {
-          state: {
-            from: location.pathname,
-          },
-        });
-        return;
-      }
-
+      if (error.response?.status === 401) return requireLogin();
       console.error(error.response?.data || error);
     }
   };
@@ -48,294 +36,155 @@ function PostCard({ post }) {
   const handleBookmark = async () => {
     try {
       await api.post(`posts/${post.slug}/bookmark/`);
-
-      if (bookmarked) {
-        setBookmarked(false);
-        setBookmarksCount((prev) => prev - 1);
-      } else {
-        setBookmarked(true);
-        setBookmarksCount((prev) => prev + 1);
-      }
+      setBookmarked((prev) => !prev);
+      setBookmarksCount((prev) => (bookmarked ? prev - 1 : prev + 1));
     } catch (error) {
-      if (error.response?.status === 401) {
-        navigate("/login", {
-          state: {
-            from: location.pathname,
-          },
-        });
-        return;
-      }
-
+      if (error.response?.status === 401) return requireLogin();
       console.error(error.response?.data || error);
     }
   };
 
+  const date = post.created_at
+    ? new Date(post.created_at).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
+
+  const actionBase =
+    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700";
+
   return (
-    <article
-      className="
-        bg-white
-        rounded-2xl
-        border
-        border-slate-200
-        shadow-sm
-        hover:shadow-lg
-        hover:-translate-y-0.5
-        transition-all
-        duration-300
-        overflow-hidden
-        flex
-        flex-col
-        dark:bg-slate-900
-        dark:border-slate-800
-      "
-    >
-      {/* =========================
-          FEATURED IMAGE
-      ========================== */}
-      <div className="relative">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:shadow-black/30">
+      {/* ================= Image ================= */}
+      <Link
+        to={`/posts/${post.slug}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="relative block aspect-16/10 overflow-hidden bg-slate-100 dark:bg-slate-800"
+      >
         {post.featured_image ? (
           <img
             src={post.featured_image}
-            alt={post.title}
-            className="w-full h-56 object-cover"
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div
-            className="
-              h-56
-              bg-slate-100
-              flex
-              items-center
-              justify-center
-              text-slate-400
-              dark:bg-slate-800
-              dark:text-slate-600
-            "
-          >
-            No Image
+          <div className="flex h-full w-full items-center justify-center font-serif text-3xl italic text-slate-300 dark:text-slate-600">
+            {post.title?.charAt(0) || "B"}
           </div>
         )}
 
         {post.is_featured && (
-          <span
-            className="
-              absolute
-              top-3
-              left-3
-              bg-amber-400
-              text-slate-900
-              px-2.5
-              py-1
-              rounded-full
-              text-xs
-              font-semibold
-              tracking-wide
-            "
-          >
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-rose-800 shadow-sm backdrop-blur dark:bg-slate-950/90 dark:text-rose-400">
             ★ Featured
           </span>
         )}
-      </div>
+      </Link>
 
-      {/* =========================
-          CARD CONTENT
-      ========================== */}
-      <div className="p-6 flex flex-col flex-1">
-
+      {/* ================= Content ================= */}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         {/* Category + Date */}
-        <div
-          className="
-            flex
-            items-center
-            gap-2
-            text-xs
-            uppercase
-            tracking-widest
-            text-slate-500
-            mb-3
-            dark:text-slate-400
-          "
-          style={{ fontFamily: "var(--font-mono, monospace)" }}
-        >
-          <span className="text-rose-800 font-semibold dark:text-rose-400">
+        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="font-semibold uppercase tracking-wider text-rose-800 dark:text-rose-400">
             {post.category?.name || "General"}
           </span>
-
-          <span className="text-slate-300 dark:text-slate-600">
-            ·
-          </span>
-
-          <span>
-            {post.created_at
-              ? new Date(post.created_at).toLocaleDateString()
-              : ""}
-          </span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+          <time dateTime={post.created_at}>{date}</time>
         </div>
 
-        {/* =========================
-            TITLE
-        ========================== */}
-        <Link to={`/posts/${post.slug}`}>
-          <h2
-            className="
-              text-2xl
-              font-semibold
-              leading-snug
-              text-slate-900
-              hover:text-rose-800
-              transition
-              mb-6
-              dark:text-white
-              dark:hover:text-rose-400
-            "
-            style={{ fontFamily: "var(--font-serif, serif)" }}
+        {/* Title */}
+        <h2 className="mb-2.5 font-serif text-xl font-semibold leading-snug text-slate-900 dark:text-white sm:text-[22px]">
+          <Link
+            to={`/posts/${post.slug}`}
+            className="transition-colors duration-200 hover:text-rose-800 dark:hover:text-rose-400"
           >
             {post.title}
-          </h2>
-        </Link>
+          </Link>
+        </h2>
 
-        {/* =========================
-            TAGS
-        ========================== */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {post.tags?.length ? (
-            post.tags.map((tag) => (
+        {/* Excerpt */}
+        {post.excerpt && (
+          <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {post.excerpt}
+          </p>
+        )}
+
+        {/* Tags */}
+        {post.tags?.length > 0 && (
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {post.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag.id}
-                className="
-                  bg-slate-100
-                  text-slate-600
-                  text-xs
-                  px-2.5
-                  py-1
-                  rounded-md
-                  dark:bg-slate-800
-                  dark:text-slate-400
-                "
+                className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400"
               >
                 #{tag.name}
               </span>
-            ))
-          ) : (
-            <span className="text-slate-400 text-xs dark:text-slate-600">
-              No Tags
-            </span>
-          )}
-        </div>
+            ))}
+          </div>
+        )}
 
-        {/* =========================
-            AUTHOR + READING TIME + VIEWS
-        ========================== */}
-        <div
-          className="
-            flex
-            items-center
-            justify-between
-            border-t
-            border-slate-100
-            pt-4
-            text-sm
-            text-slate-500
-            dark:border-slate-800
-            dark:text-slate-400
-          "
-        >
-          {/* Author */}
-          <div>
-            <p className="font-medium text-slate-700 dark:text-slate-200">
+        {/* Footer: author + meta */}
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
               {post.author?.username || "Unknown"}
             </p>
-
-            <p
-              className="text-xs tracking-wide"
-              style={{ fontFamily: "var(--font-mono, monospace)" }}
-            >
-              ⏱ {post.reading_time || 1} min read
+            <p className="mt-0.5 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1">
+                <LuClock className="h-3.5 w-3.5" aria-hidden="true" />
+                {post.reading_time || 1} min
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <LuEye className="h-3.5 w-3.5" aria-hidden="true" />
+                {post.views || 0}
+              </span>
             </p>
           </div>
 
-          {/* Views */}
-          <div className="text-right">
-            <p
-              className="text-xs tracking-wide"
-              style={{ fontFamily: "var(--font-mono, monospace)" }}
-            >
-              👁 {post.views || 0}
-            </p>
-          </div>
+          <Link
+            to={`/posts/${post.slug}`}
+            aria-label={`Read ${post.title}`}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white transition-all duration-200 group-hover:bg-rose-800 group-hover:translate-x-0.5 dark:bg-white dark:text-slate-900 dark:group-hover:bg-rose-400"
+          >
+            <LuArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
 
-        {/* =========================
-            LIKE + BOOKMARK
-        ========================== */}
-        <div className="flex gap-3 mt-6">
-          {/* Like */}
+        {/* Like + Bookmark */}
+        <div className="mt-3 flex items-center gap-1 -ml-1.5">
           <button
             type="button"
             onClick={handleLike}
-            className={`
-              flex-1
-              rounded-lg
-              py-2
-              text-sm
-              font-medium
-              transition
-              ${
-                liked
-                  ? "bg-rose-800 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-              }
-            `}
+            aria-pressed={liked}
+            aria-label={liked ? "Unlike post" : "Like post"}
+            className={`${actionBase} ${
+              liked
+                ? "text-rose-700 dark:text-rose-400"
+                : "text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+            }`}
           >
-            ❤️ {likesCount}
+            <LuHeart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} aria-hidden="true" />
+            <span className="tabular-nums">{likesCount}</span>
           </button>
 
-          {/* Bookmark */}
           <button
             type="button"
             onClick={handleBookmark}
-            className={`
-              flex-1
-              rounded-lg
-              py-2
-              text-sm
-              font-medium
-              transition
-              ${
-                bookmarked
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-              }
-            `}
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? "Remove bookmark" : "Bookmark post"}
+            className={`${actionBase} ${
+              bookmarked
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            }`}
           >
-            🔖 {bookmarksCount}
+            <LuBookmark className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`} aria-hidden="true" />
+            <span className="tabular-nums">{bookmarksCount}</span>
           </button>
         </div>
-
-        {/* =========================
-            READ MORE
-        ========================== */}
-        <Link
-          to={`/posts/${post.slug}`}
-          className="
-            mt-5
-            w-full
-            bg-slate-900
-            text-white
-            py-3
-            rounded-lg
-            text-sm
-            font-medium
-            text-center
-            hover:bg-rose-800
-            transition
-            dark:bg-white
-            dark:text-slate-900
-            dark:hover:bg-rose-400
-          "
-        >
-          Read More →
-        </Link>
       </div>
     </article>
   );
