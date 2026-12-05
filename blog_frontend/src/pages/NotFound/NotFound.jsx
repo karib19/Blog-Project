@@ -5,16 +5,14 @@ function NotFound() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
       <div className="w-full max-w-2xl text-center">
-        <p className="font-serif text-8xl font-semibold tracking-tight text-rose-800/20 md:text-9xl dark:text-rose-400/20">
+        <p className="-mt-10 font-serif text-8xl font-semibold tracking-tight text-rose-800/20 md:text-9xl dark:text-rose-400/20">
           404
         </p>
 
-        <p className="-mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-rose-800 dark:text-rose-400">
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-rose-800 dark:text-rose-400">
           Page not found
         </p>
-        <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          This page has wandered off
-        </h1>
+
 
         <p className="mx-auto mt-4 max-w-md text-lg text-slate-500 dark:text-slate-400">
           The page you're looking for doesn't exist, has been moved, or the URL may be incorrect.
